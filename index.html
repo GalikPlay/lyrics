@@ -361,6 +361,9 @@
   .bline { width:0; height:1px; background:linear-gradient(90deg, transparent, rgba(150,190,255,.8), #fff, rgba(255,140,200,.8), transparent); margin-top:-8px; animation:bLine 1.2s cubic-bezier(.16,1,.3,1) 1.2s forwards; }
   @keyframes bLine { to { width:min(60vw,240px); } }
   @media (prefers-reduced-motion:reduce){ #boot { display:none; } }
+  #ytTap { position:fixed; left:50%; top:calc(90px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:9; background:rgba(0,0,0,.6);
+    color:#fff; border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); padding:12px 18px; font-size:15px; }
+  #ytTap[hidden] { display:none; }
   /* old library (unused) */
   #lib { position:fixed; left:50%; bottom:0; width:min(760px,100vw); height:min(82vh,820px); transform:translate(-50%,105%); z-index:6;
     background:rgba(16,16,20,.94); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12);
@@ -721,6 +724,7 @@
 <div id="intro"><div class="it1"></div><div class="it2"></div></div>
 <div id="credits"><div id="crList"></div></div>
 <div id="toast" role="status"></div>
+<button id="ytTap" hidden>▶ Увімкнути кліп</button>
 
 <div id="app">
   <div id="side">
@@ -814,7 +818,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-f';
+  const BUILD = '2026-12-19-g';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -1816,10 +1820,17 @@
     if (!yt.player){
       yt.player = new YT.Player('ytPlayer', { videoId:v,
         playerVars:{ autoplay:1, mute:1, controls:0, disablekb:1, modestbranding:1, playsinline:1, rel:0, iv_load_policy:3, fs:0, start:Math.floor(start) },
-        events:{ onReady:e => { e.target.mute(); e.target.playVideo(); },
-                 onStateChange:e => { if (e.data === 1) $('ytBox').classList.add('ok'); },
+        events:{ onReady:e => { e.target.mute(); e.target.playVideo(); ytNudge(); },
+                 onStateChange:e => { if (e.data === 1){ $('ytBox').classList.add('ok'); $('ytTap').hidden = true; } },
                  onError:e => ytError(e.data) } });
-    } else { try { yt.player.loadVideoById({ videoId:v, startSeconds:start }); yt.player.mute(); } catch(e){} }
+    } else { try { yt.player.loadVideoById({ videoId:v, startSeconds:start }); yt.player.mute(); ytNudge(); } catch(e){} }
+  }
+  // iPhone sometimes refuses to start a video by itself: then one tap on the button starts it
+  function ytNudge(){
+    clearTimeout(ytNudge.t);
+    ytNudge.t = setTimeout(() => {
+      try { const s = yt.player && yt.player.getPlayerState(); if (cfg.bg === 'yt' && yt.vid && s !== 1 && s !== 3) $('ytTap').hidden = false; } catch(e){}
+    }, 3500);
   }
   function ytError(){
     $('ytBox').classList.remove('ok');
@@ -1828,8 +1839,9 @@
       ytMap[st.id] = Object.assign(ytMap[st.id] || {}, { v }); ytSaveMap(); ytPlay(v);
     } else toast('Цей кліп автор не дозволив показувати на інших сайтах. Спробуй «Інший кліп» або встав посилання');
   }
+  $('ytTap').onclick = () => { try { yt.player.mute(); yt.player.playVideo(); } catch(e){} $('ytTap').hidden = true; };
   function ytHide(){
-    $('ytBox').classList.remove('ok'); yt.vid = null;
+    $('ytBox').classList.remove('ok'); yt.vid = null; $('ytTap').hidden = true;
     if (yt.player && yt.player.pauseVideo) try { yt.player.pauseVideo(); } catch(e){}
   }
   async function ytNextClip(){
@@ -1863,7 +1875,8 @@
       const s = yt.player.getPlayerState();
       if (st.playing && s !== 1 && s !== 3) yt.player.playVideo();
       if (!st.playing && s === 1) yt.player.pauseVideo();
-      if (Math.abs(yt.player.getCurrentTime() - target) > 1.2) yt.player.seekTo(target, true);
+      const nowT = performance.now();
+      if (s === 1 && nowT - (yt.lastSeek || 0) > 5000 && Math.abs(yt.player.getCurrentTime() - target) > 2.5){ yt.lastSeek = nowT; yt.player.seekTo(target, true); }
     } catch(e){}
   }
 
@@ -2343,7 +2356,7 @@
 
   /* ---- playlist / album / liked page ---- */
   async function pageColl(pg, n){
-    REG = []; pg.list = []; pg.off = 0; pg.total = null;
+    REG = []; pg.list = []; pg.off = 0; pg.rawOff = 0; pg.total = null;
     if (pg.kind === 'album'){
       const a = await spJ('/albums/' + pg.id); if (!live(n)) return;
       if (a){ pg.album = a; pg.img = imgBig(a) || pg.img; pg.sub = artOf(a) + (a.release_date ? ' · ' + a.release_date.slice(0, 4) : '');
@@ -2366,8 +2379,11 @@
       else { const j = await spJ('/albums/' + pg.id + '/tracks?limit=50&offset=' + pg.off); if (!live(n)) return;
              got = ((j && j.items) || []).map(t => Object.assign({}, t, { album:{ id:pg.id, uri:pg.uri, name:pg.title, images:pg.album && pg.album.images } })); total = j && j.total; }
     } else if (pg.kind === 'playlist'){
-      const j = await spJ('/playlists/' + pg.id + '/items?limit=100&offset=' + pg.off); if (!live(n)) return;
-      got = ((j && j.items) || []).map(x => x.item || x.track).filter(t => t && t.uri && t.type !== 'episode'); total = j && j.total;
+      const j = await spJ('/playlists/' + pg.id + '/items?limit=100&offset=' + pg.rawOff); if (!live(n)) return;
+      const raw = (j && j.items) || [];
+      got = raw.map((x, i) => { const t = x.item || x.track; return t ? Object.assign({}, t, { _pos:pg.rawOff + i }) : null; })
+               .filter(t => t && t.uri && t.type !== 'episode' && !String(t.uri).startsWith('spotify:local:'));
+      pg.rawOff += raw.length; total = j && j.total;
     } else {
       const j = await spJ('/me/tracks?limit=50&offset=' + pg.off); if (!live(n)) return;
       got = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean); total = j && j.total;
@@ -2378,7 +2394,7 @@
     const ctx = pg.kind === 'liked' ? null : { uri:pg.uri, byPos:pg.kind === 'playlist' };
     let h = got.map((t, i) => {
       const idx = start + i;
-      const o = pg.kind === 'liked' ? { t, ctx:{ uris:pg.list.map(x => x.uri) }, idx } : { t, ctx, idx };
+      const o = pg.kind === 'liked' ? { t, ctx:{ uris:pg.list.map(x => x.uri) }, idx } : { t, ctx, idx:t._pos != null ? t._pos : idx };
       return trRow(o, pg.kind === 'album' ? (t.track_number || idx + 1) : null);
     }).join('');
     if (!pg.list.length) h = pg.kind === 'playlist'
@@ -2386,7 +2402,8 @@
       : '<div class="lempty">Тут поки порожньо</div>';
     box.insertAdjacentHTML('beforeend', h);
     if (pg.kind === 'liked') box.querySelectorAll('.tr').forEach(el => { const o = REG[+el.dataset.i]; if (o && o.ctx) o.ctx.uris = pg.list.map(x => x.uri); });
-    if (total && pg.list.length < total && got.length) box.insertAdjacentHTML('beforeend', '<button class="loadmore" data-a="more-load">Показати ще</button>');
+    const loaded = pg.kind === 'playlist' ? pg.rawOff : pg.list.length;
+    if (total && loaded < total) box.insertAdjacentHTML('beforeend', '<button class="loadmore" data-a="more-load">Показати ще</button>');
   }
 
   /* ---- artist page ---- */
