@@ -89,8 +89,8 @@
   /* toast */
   #toast { position:fixed; top:84px; left:50%; transform:translate(-50%,-160%); z-index:9; background:rgba(20,20,24,.94); color:#fff;
     padding:12px 18px; border-radius:14px; font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; max-width:90vw;
-    text-align:center; transition:transform .35s; text-transform:none; pointer-events:none; }
-  #toast.on { transform:translate(-50%,0); }
+    text-align:center; transition:transform .35s, visibility .35s; text-transform:none; pointer-events:none; visibility:hidden; }
+  #toast.on { transform:translate(-50%,0); visibility:visible; }
   /* player */
   #player { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:4; display:flex; align-items:center; gap:4px;
     padding:6px 12px; border-radius:999px; background:rgba(0,0,0,.4); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
@@ -101,6 +101,46 @@
   #pLike svg { fill:none; stroke:currentColor; stroke-width:2; }
   #pLike.on svg { fill:#1ed760; stroke:#1ed760; }
   #pSeek { width:clamp(90px,20vw,260px); accent-color:#fff; margin-left:6px; height:32px; }
+  /* library */
+  #lib { position:fixed; left:50%; bottom:0; width:min(760px,100vw); height:min(82vh,820px); transform:translate(-50%,105%); z-index:6;
+    background:rgba(16,16,20,.94); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12);
+    border-radius:24px 24px 0 0; transition:transform .38s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; padding-bottom:env(safe-area-inset-bottom); }
+  #lib.open { transform:translate(-50%,0); }
+  #lib header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 6px; }
+  #lib h2 { font-size:21px; }
+  #lib .x { background:rgba(255,255,255,.12); color:#fff; width:44px; height:44px; padding:0; font-size:18px; }
+  .lctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:4px 16px 8px; }
+  .lctl .chip { font-size:14px; padding:8px 12px; }
+  .lctl label { display:flex; align-items:center; gap:8px; flex:1 1 180px; font-size:14px; opacity:.85; }
+  .lctl input[type=range] { flex:1; }
+  .lsub { display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 8px; }
+  .lsub[hidden] { display:none; }
+  .ltabs { display:flex; gap:6px; overflow-x:auto; padding:6px 16px 8px; border-top:1px solid rgba(255,255,255,.08); }
+  .ltabs .chip { flex:none; }
+  #lq { margin:0 16px 8px; width:calc(100% - 32px); padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.22);
+    background:rgba(0,0,0,.35); color:#fff; font-size:16px; }
+  #lq[hidden] { display:none; }
+  #lBody { flex:1; overflow-y:auto; padding:0 8px 16px; -webkit-overflow-scrolling:touch; }
+  .lh { font-size:13px; font-weight:700; opacity:.55; padding:14px 10px 6px; }
+  .lback { display:flex; align-items:center; gap:10px; padding:6px 8px 10px; }
+  .lback button { background:rgba(255,255,255,.12); color:#fff; padding:8px 14px; font-size:14px; min-height:40px; }
+  .lback b { font-size:17px; flex:1; }
+  .li { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:12px; cursor:pointer; min-height:60px; }
+  .li:hover, .li:active { background:rgba(255,255,255,.07); }
+  .li.now b { color:#1ed760; }
+  .lc { width:48px; height:48px; border-radius:8px; flex:none; background:#333 center/cover; }
+  .li.round .lc { border-radius:50%; }
+  .lt { flex:1; min-width:0; }
+  .lt b { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lt span { display:block; font-size:13px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lqb { background:rgba(255,255,255,.1); color:#fff; width:44px; height:44px; padding:0; font-size:20px; flex:none; }
+  .lgo { opacity:.4; font-size:22px; padding:0 6px; }
+  .lempty { padding:30px 14px; text-align:center; opacity:.6; font-size:15px; }
+  #gest { position:fixed; left:50%; top:50%; z-index:5; font-size:96px; transform:translate(-50%,-50%) scale(.6); opacity:0; pointer-events:none; }
+  #gest.go { animation:gpop .7s ease-out; }
+  @keyframes gpop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.6); } 25% { opacity:.95; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.3); } }
+
   /* story card */
   #cardM { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; padding:16px;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; }
@@ -433,7 +473,25 @@
   <button id="pNext" aria-label="Наступний трек"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   <button id="pLike" aria-label="Зберегти в бібліотеку"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z"/></svg></button>
   <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Перемотка">
+  <button id="pLib" aria-label="Медіатека: пошук, плейлисти, черга"><svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 6h12v2H3zm0 6h8v2H3zm14-3V5h4v2h-2v9.5A2.5 2.5 0 1 1 17 14z"/></svg></button>
 </div>
+<div id="gest"></div>
+
+<aside id="lib" aria-label="Медіатека">
+  <header><h2>Медіатека</h2><button class="x" id="lClose" aria-label="Закрити">✕</button></header>
+  <div class="lctl">
+    <button class="chip" id="cShuf">Перемішати: вимк</button>
+    <button class="chip" id="cRep">Повтор: вимк</button>
+    <button class="chip" id="cDev">Пристрій…</button>
+    <button class="chip" id="cSleep">Таймер сну</button>
+    <label>Гучність<input type="range" id="cVol" min="0" max="100" value="50" aria-label="Гучність"></label>
+  </div>
+  <div class="lsub" id="devList" hidden></div>
+  <div class="lsub" id="sleepList" hidden></div>
+  <div class="ltabs" id="ltabs"></div>
+  <input id="lq" type="search" placeholder="Пісня, виконавець, альбом, плейлист" autocomplete="off" enterkeyhint="search">
+  <div id="lBody"></div>
+</aside>
 
 <div id="cardM" hidden><div class="cm">
   <img id="cardImg" alt="Картка з рядком пісні">
@@ -466,7 +524,7 @@
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
   const REDIRECT = location.origin + location.pathname;
-  const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state user-library-read user-library-modify';
+  const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-read-recently-played';
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
     set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } },
@@ -556,7 +614,7 @@
     '<div style="height:8px"></div>' + chipGroup('cover', [['square','Квадратна обкладинка'],['vinyl','Вініл']]) +
     '<p class="note">Якщо тексту немає (інструментал), завжди крутиться велика платівка.</p>' +
     '<p class="note">Усе зберігається на цьому пристрої. Кнопки −0.5с / +0.5с зсувають текст, якщо він відстає чи поспішає.</p>' +
-    '<p class="note">Керування Spotify — кнопки внизу екрана (пробіл — пауза). Якщо вони не працюють, натисни «Вийти» й увійди знову: Spotify має дати новий дозвіл.</p>' +
+    '<p class="note">Керування Spotify — кнопки внизу екрана (пробіл — пауза, стрілки — треки). Свайп по екрану вліво/вправо — наступний/попередній трек, подвійний тап — в улюблені. Кнопка з нотами відкриває медіатеку: пошук, плейлисти, черга, пристрої, гучність, таймер сну. Якщо щось не працює, натисни «Вийти» й увійди знову: Spotify має дати новий дозвіл.</p>' +
     '<div class="chips" style="margin-top:14px"><button class="chip" id="pReset">Скинути все</button></div>';
 
   function save(){ store.set('ly_cfg', JSON.stringify(user)); }
@@ -804,7 +862,7 @@
     try { token = await getToken(); }
     catch(e){ showSetup(e.message==='nologin' ? '' : 'Сесія закінчилась, увійди ще раз'); return; }
     let r; const t0 = performance.now();
-    try { r = await fetch('https://api.spotify.com/v1/me/player/currently-playing?additional_types=track',
+    try { r = await fetch('https://api.spotify.com/v1/me/player?additional_types=track',
             { headers:{ Authorization:'Bearer '+token } }); }
     catch(e){ schedule(8000); return; }
     const t1 = performance.now();
@@ -817,6 +875,8 @@
     const j = await r.json().catch(()=>null);
     if (!j || !j.item){ setIdle(); schedule(10000); return; }
     const it = j.item;
+    pstate = { shuffle:!!j.shuffle_state, repeat:j.repeat_state || 'off', device:j.device || null };
+    if ($('lib').classList.contains('open')) refreshCtl();
     st.progress = j.progress_ms; st.at = (t0 + t1) / 2; st.playing = j.is_playing; st.dur = it.duration_ms;
     document.body.classList.toggle('paused', !j.is_playing);
     if (it.id !== st.id){ st.id = it.id; onTrack(it); }
@@ -1462,10 +1522,12 @@
 
   /* ================= SPOTIFY CONTROL ================= */
   let demoCtl = null;
-  async function sp(method, path){
+  async function sp(method, path, body){
     let token; try { token = await getToken(); } catch(e){ toast('Спершу увійди через Spotify'); return null; }
     try {
-      const r = await fetch('https://api.spotify.com/v1' + path, { method, headers:{ Authorization:'Bearer ' + token } });
+      const opt = { method, headers:{ Authorization:'Bearer ' + token } };
+      if (body){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+      const r = await fetch('https://api.spotify.com/v1' + path, opt);
       if (r.status === 404) toast('Немає активного пристрою: увімкни музику в Spotify');
       else if (r.status === 403) toast('Spotify не дозволив: натисни «Вийти» й увійди знову (потрібен новий дозвіл)');
       else if (r.status === 401) store.del('sp_access');
@@ -1511,7 +1573,8 @@
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea')) return;
     if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
-    else if (e.key === 'n' || e.key === 'т') nextTrack();
+    else if (e.key === 'n' || e.key === 'т' || e.key === 'ArrowRight') nextTrack();
+    else if (e.key === 'ArrowLeft') prevTrack();
     else if (e.key === 'p' || e.key === 'з') prevTrack();
   });
   let lastIcon = null;
@@ -1595,6 +1658,251 @@
       else toast('Поділитися звідси не вийде: натисни «Завантажити» або потримай картинку');
     } catch(e){}
   };
+
+  /* ================= LIBRARY + FULL CONTROL ================= */
+  let pstate = { shuffle:false, repeat:'off', device:{ name:'Цей пристрій (демо)', volume_percent:70, supports_volume:true } };
+  const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const imgOf = o => { const im = (o && (o.images || (o.album && o.album.images))) || []; return im.length ? im[im.length - 1].url : ''; };
+  const artOf = t => (t && t.artists ? t.artists.map(a => a.name).join(', ') : '');
+  let libTab = 'search', libView = null, searchT;
+  const TABS = [['search','Пошук'],['playlists','Плейлисти'],['liked','Улюблені'],['recent','Нещодавні'],['queue','Черга']];
+  $('ltabs').innerHTML = TABS.map(([k,l]) => `<button class="chip" data-t="${k}">${l}</button>`).join('');
+  $('ltabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
+
+  function openLib(){ $('lib').classList.add('open'); document.body.classList.add('ui'); if (!libView) showTab(libTab); refreshCtl(); }
+  function closeLib(){ $('lib').classList.remove('open'); $('devList').hidden = $('sleepList').hidden = true; }
+  $('pLib').onclick = openLib; $('lClose').onclick = closeLib;
+
+  // demo stand-ins so the panel can be tried without Spotify
+  function demoTracks(){
+    return [{ id:'demo0', uri:'spotify:track:demo0', name:'Демо-пісня', artists:[{ name:'Демо-виконавець' }], album:{ name:'Демо-альбом', images:[{ url:coverUrl }] } },
+            { id:'demo1', uri:'spotify:track:demo1', name:'Демо-інструментал', artists:[{ name:'Демо-виконавець' }], album:{ name:'Демо-альбом', images:[{ url:coverUrl }] } }];
+  }
+  function demoApi(path){
+    const T = demoTracks();
+    if (path.startsWith('/search')){
+      const q = decodeURIComponent((path.match(/q=([^&]*)/) || [])[1] || '').toLowerCase();
+      return { tracks:{ items:T.filter(t => (t.name + artOf(t)).toLowerCase().includes(q) || 'демо'.includes(q)) },
+               albums:{ items:[{ id:'a1', uri:'spotify:album:a1', name:'Демо-альбом', artists:[{ name:'Демо-виконавець' }], images:[{ url:coverUrl }] }] }, playlists:{ items:[] }, artists:{ items:[] } };
+    }
+    if (path.startsWith('/me/playlists')) return { items:[{ id:'p1', uri:'spotify:playlist:p1', name:'Мій демо-плейлист', owner:{ display_name:'Ти' }, images:[{ url:coverUrl }], items:{ total:2 } }] };
+    if (path.startsWith('/playlists/')) return { items:T.map(t => ({ item:t })) };
+    if (path.startsWith('/albums/')) return { uri:'spotify:album:a1', name:'Демо-альбом', images:[{ url:coverUrl }], tracks:{ items:T } };
+    if (path.startsWith('/me/tracks') || path.startsWith('/me/player/recently')) return { items:T.map(t => ({ track:t })) };
+    if (path.startsWith('/me/player/queue')) return { currently_playing:T[0], queue:[T[1], T[0], T[1]] };
+    if (path.startsWith('/me/player/devices')) return { devices:[{ id:'d1', name:'Цей пристрій (демо)', type:'Computer', is_active:true, supports_volume:true, volume_percent:70 },
+                                                               { id:'d2', name:'iPhone (демо)', type:'Smartphone', is_active:false, supports_volume:false }] };
+    return null;
+  }
+  async function spJ(path){
+    if (DEMO) return demoApi(path);
+    const r = await sp('GET', path);
+    if (!r) return null;
+    if (r.status === 403 || r.status === 401){ toast('Потрібен новий дозвіл: натисни «Вийти» й увійди знову'); return null; }
+    if (!r.ok || r.status === 204) return null;
+    return r.json().catch(()=>null);
+  }
+
+  const trackItem = (t, ctx, list) => ({ kind:'track', title:t.name, sub:artOf(t) + (t.album && t.album.name ? ' · ' + t.album.name : ''), img:imgOf(t), uri:t.uri, id:t.id, ctx, list });
+  function libRender(items, back){
+    libView = { items, back };
+    const head = back ? `<div class="lback"><button id="lBack">← Назад</button><b>${esc(back.title)}</b>${back.ctx ? '<button id="lAll">Грати все</button>' : ''}</div>` : '';
+    if (!items.length){ $('lBody').innerHTML = head + '<div class="lempty">Нічого немає</div>'; bindBack(back); return; }
+    $('lBody').innerHTML = head + items.map((it, i) => it.kind === 'h' ? `<div class="lh">${esc(it.title)}</div>` :
+      `<div class="li${it.kind === 'artist' ? ' round' : ''}${it.id && it.id === st.id ? ' now' : ''}" data-i="${i}">
+        <div class="lc" style="${it.img ? `background-image:url(&quot;${esc(it.img)}&quot;)` : ''}"></div>
+        <div class="lt"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span></div>
+        ${it.kind === 'track' ? `<button class="lqb" data-q="${i}" aria-label="Додати в чергу">+</button>` : '<span class="lgo">›</span>'}</div>`).join('');
+    bindBack(back);
+    $('lBody').querySelectorAll('.li').forEach(el => el.onclick = e => {
+      const it = items[+el.dataset.i];
+      if (e.target.closest('[data-q]')){ addQueue(it); return; }
+      openItem(it);
+    });
+  }
+  function bindBack(back){
+    const b = $('lBack'); if (b) b.onclick = () => back.prev ? libRender(back.prev.items, back.prev.back) : showTab(libTab);
+    const a = $('lAll'); if (a) a.onclick = () => play({ context_uri:back.ctx });
+  }
+  function loading(){ $('lBody').innerHTML = '<div class="lempty">Завантажую…</div>'; }
+
+  async function showTab(k){
+    libTab = k;
+    $('ltabs').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('sel', b.dataset.t === k));
+    $('lq').hidden = k !== 'search';
+    if (k === 'search'){ if ($('lq').value.trim()) doSearch(); else { libView = null; $('lBody').innerHTML = '<div class="lempty">Введи назву пісні, виконавця чи альбому</div>'; } setTimeout(()=>$('lq').focus(), 50); return; }
+    loading();
+    if (k === 'playlists'){
+      const j = await spJ('/me/playlists?limit=50'); if (libTab !== k) return;
+      const items = [{ kind:'liked', title:'Улюблені пісні', sub:'Твої ❤', img:'' }].concat(((j && j.items) || []).filter(Boolean).map(pl => ({
+        kind:'playlist', title:pl.name, sub:(pl.owner && pl.owner.display_name ? pl.owner.display_name : '') + (pl.items && pl.items.total != null ? ' · ' + pl.items.total + ' пісень' : (pl.tracks && pl.tracks.total != null ? ' · ' + pl.tracks.total + ' пісень' : '')),
+        img:imgOf(pl), id:pl.id, uri:pl.uri })));
+      libRender(items);
+    } else if (k === 'liked'){
+      const j = await spJ('/me/tracks?limit=50'); if (libTab !== k) return;
+      const list = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean);
+      libRender(list.map(t => trackItem(t, null, list)));
+    } else if (k === 'recent'){
+      const j = await spJ('/me/player/recently-played?limit=50'); if (libTab !== k) return;
+      const seen = new Set(), list = ((j && j.items) || []).map(x => x.track || x.item).filter(t => t && !seen.has(t.id) && seen.add(t.id));
+      libRender(list.map(t => trackItem(t, null, null)));
+    } else if (k === 'queue'){
+      const j = await spJ('/me/player/queue'); if (libTab !== k) return;
+      const q = ((j && j.queue) || []).slice(0, 30);
+      const items = [];
+      if (j && j.currently_playing){ items.push({ kind:'h', title:'Зараз грає' }, trackItem(j.currently_playing)); }
+      if (q.length){ items.push({ kind:'h', title:'Далі' }); q.forEach((t, i) => items.push(Object.assign(trackItem(t), { qpos:i + 1 }))); }
+      libRender(items);
+    }
+  }
+  $('lq').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(doSearch, 450); });
+  $('lq').addEventListener('keydown', e => { if (e.key === 'Enter'){ clearTimeout(searchT); doSearch(); $('lq').blur(); } });
+  async function doSearch(){
+    const q = $('lq').value.trim(); if (!q) return;
+    loading();
+    const j = await spJ('/search?q=' + encodeURIComponent(q) + '&type=track,artist,album,playlist&limit=10');
+    if (libTab !== 'search' || $('lq').value.trim() !== q) return;
+    if (!j){ $('lBody').innerHTML = '<div class="lempty">Не вдалося знайти</div>'; return; }
+    const items = [];
+    const tr = ((j.tracks && j.tracks.items) || []).filter(Boolean);
+    if (tr.length){ items.push({ kind:'h', title:'Пісні' }); tr.forEach(t => items.push(trackItem(t, null, tr))); }
+    const ar = ((j.artists && j.artists.items) || []).filter(Boolean);
+    if (ar.length){ items.push({ kind:'h', title:'Виконавці' }); ar.slice(0, 5).forEach(a => items.push({ kind:'artist', title:a.name, sub:'Виконавець · увімкнути', img:imgOf(a), uri:a.uri, id:a.id })); }
+    const al = ((j.albums && j.albums.items) || []).filter(Boolean);
+    if (al.length){ items.push({ kind:'h', title:'Альбоми' }); al.forEach(a => items.push({ kind:'album', title:a.name, sub:artOf(a) + (a.release_date ? ' · ' + a.release_date.slice(0,4) : ''), img:imgOf(a), uri:a.uri, id:a.id })); }
+    const pl = ((j.playlists && j.playlists.items) || []).filter(Boolean);
+    if (pl.length){ items.push({ kind:'h', title:'Плейлисти' }); pl.forEach(p => items.push({ kind:'playlist', title:p.name, sub:p.owner && p.owner.display_name ? p.owner.display_name : '', img:imgOf(p), uri:p.uri, id:p.id })); }
+    libRender(items);
+  }
+
+  async function openItem(it){
+    const prev = libView;
+    if (it.kind === 'track'){
+      if (it.qpos){ skipTo(it.qpos); return; }
+      if (it.ctx) play({ context_uri:it.ctx, offset:{ uri:it.uri } });
+      else if (it.list && it.list.length > 1) play({ uris:it.list.slice(0, 100).map(t => t.uri), offset:{ uri:it.uri } });
+      else play({ uris:[it.uri] });
+      return;
+    }
+    if (it.kind === 'artist'){ play({ context_uri:it.uri }); return; }
+    loading();
+    if (it.kind === 'album'){
+      const a = await spJ('/albums/' + it.id);
+      const list = ((a && a.tracks && a.tracks.items) || []).map(t => Object.assign({}, t, { album:{ name:a.name, images:a.images } }));
+      libRender(list.map(t => trackItem(t, it.uri)), { title:it.title, ctx:it.uri, prev });
+    } else if (it.kind === 'playlist'){
+      const j = await spJ('/playlists/' + it.id + '/items?limit=100');
+      const list = ((j && j.items) || []).map(x => x.item || x.track).filter(t => t && t.type !== 'episode' && t.uri);
+      libRender(list.map(t => trackItem(t, it.uri)), { title:it.title + (list.length ? '' : ' (Spotify показує пісні лише з твоїх плейлистів, але увімкнути можна)'), ctx:it.uri, prev });
+    } else if (it.kind === 'liked'){
+      const j = await spJ('/me/tracks?limit=50');
+      const list = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean);
+      libRender(list.map(t => trackItem(t, null, list)), { title:'Улюблені пісні', prev });
+    }
+  }
+
+  async function play(body){
+    if (DEMO){
+      const u = (body.offset && body.offset.uri) || (body.uris && body.uris[0]) || '';
+      demoCtl && demoCtl.play(u.endsWith('demo1') ? 1 : 0); toast('Грає'); return;
+    }
+    const r = await sp('PUT', '/me/player/play', body);
+    if (r && r.ok){ toast('Грає'); schedule(600); }
+  }
+  async function addQueue(it){
+    if (DEMO){ toast('«' + it.title + '» додано в чергу'); return; }
+    const r = await sp('POST', '/me/player/queue?uri=' + encodeURIComponent(it.uri));
+    if (r && r.ok) toast('«' + it.title + '» додано в чергу');
+  }
+  async function skipTo(n){
+    toast('Перемикаю на ' + n + '-у в черзі…');
+    for (let i = 0; i < n; i++){ if (DEMO){ demoCtl.next(); } else { await sp('POST', '/me/player/next'); await new Promise(r => setTimeout(r, 250)); } }
+    setTimeout(() => libTab === 'queue' && showTab('queue'), 900);
+  }
+
+  /* ---- shuffle / repeat / devices / volume ---- */
+  const REP = { off:'вимк', context:'усе', track:'одна пісня' };
+  function refreshCtl(){
+    $('cShuf').textContent = 'Перемішати: ' + (pstate.shuffle ? 'так' : 'вимк'); $('cShuf').classList.toggle('sel', pstate.shuffle);
+    $('cRep').textContent = 'Повтор: ' + REP[pstate.repeat]; $('cRep').classList.toggle('sel', pstate.repeat !== 'off');
+    const d = pstate.device;
+    $('cDev').textContent = 'Грає на: ' + (d ? d.name : '—');
+    const v = $('cVol'); v.disabled = !(d && d.supports_volume);
+    if (d && d.volume_percent != null && document.activeElement !== v) v.value = d.volume_percent;
+    $('cSleep').textContent = sleep ? 'Сон: ' + (sleep.track ? 'після пісні' : Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000)) + ' хв') : 'Таймер сну';
+    $('cSleep').classList.toggle('sel', !!sleep);
+  }
+  $('cShuf').onclick = () => { pstate.shuffle = !pstate.shuffle; refreshCtl(); if (!DEMO) sp('PUT', '/me/player/shuffle?state=' + pstate.shuffle); };
+  $('cRep').onclick = () => { pstate.repeat = { off:'context', context:'track', track:'off' }[pstate.repeat]; refreshCtl(); if (!DEMO) sp('PUT', '/me/player/repeat?state=' + pstate.repeat); };
+  let volT;
+  $('cVol').addEventListener('input', e => {
+    const v = +e.target.value; if (pstate.device) pstate.device.volume_percent = v;
+    clearTimeout(volT); volT = setTimeout(() => { if (!DEMO) sp('PUT', '/me/player/volume?volume_percent=' + v); }, 250);
+  });
+  $('cDev').onclick = async () => {
+    const box = $('devList');
+    if (!box.hidden){ box.hidden = true; return; }
+    $('sleepList').hidden = true; box.hidden = false; box.innerHTML = '<span class="lempty" style="padding:6px">Шукаю пристрої…</span>';
+    const j = await spJ('/me/player/devices');
+    const ds = (j && j.devices) || [];
+    if (!ds.length){ box.innerHTML = '<span style="opacity:.6;font-size:14px;padding:6px 2px">Пристроїв не видно: відкрий Spotify на телефоні, ПК чи колонці</span>'; return; }
+    box.innerHTML = ds.map((d, i) => `<button class="chip${d.is_active ? ' sel' : ''}" data-d="${i}">${esc(d.name)}</button>`).join('');
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+      const d = ds[+b.dataset.d];
+      pstate.device = d; refreshCtl(); box.hidden = true;
+      if (!DEMO){ const r = await sp('PUT', '/me/player', { device_ids:[d.id], play:true }); if (r && r.ok) toast('Музика тепер на «' + d.name + '»'); }
+      else toast('Музика тепер на «' + d.name + '»');
+    });
+  };
+
+  /* ---- sleep timer ---- */
+  let sleep = null;
+  $('cSleep').onclick = () => {
+    const box = $('sleepList');
+    if (!box.hidden){ box.hidden = true; return; }
+    $('devList').hidden = true; box.hidden = false;
+    box.innerHTML = [['15','15 хв'],['30','30 хв'],['60','1 год'],['track','Після цієї пісні'],['off','Вимкнути таймер']]
+      .map(([v,l]) => `<button class="chip" data-s="${v}">${l}</button>`).join('');
+    box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+      const v = b.dataset.s; box.hidden = true;
+      if (v === 'off'){ sleep = null; toast('Таймер сну вимкнено'); }
+      else if (v === 'track'){ sleep = { track:st.id }; toast('Музика зупиниться після цієї пісні'); }
+      else { sleep = { at:Date.now() + +v * 60000 }; toast('Музика плавно стихне через ' + b.textContent); }
+      refreshCtl();
+    });
+  };
+  async function sleepNow(){
+    const d = pstate.device, v0 = d && d.volume_percent;
+    sleep = null; refreshCtl();
+    if (!DEMO && d && d.supports_volume && v0 > 0){
+      for (let i = 1; i <= 10; i++){ await sp('PUT', '/me/player/volume?volume_percent=' + Math.round(v0 * (1 - i / 10))); await new Promise(r => setTimeout(r, 2500)); }
+    }
+    if (st.playing) togglePlay();
+    if (!DEMO && d && d.supports_volume && v0 > 0) setTimeout(() => sp('PUT', '/me/player/volume?volume_percent=' + v0), 1500);
+    toast('Добраніч 🌙');
+  }
+  setInterval(() => {
+    if (!sleep) return;
+    if (sleep.track && (st.id !== sleep.track || st.dur - curPos() < 1500)) sleepNow();
+    else if (sleep.at && Date.now() >= sleep.at - 25000) sleepNow();
+    else if ($('lib').classList.contains('open')) refreshCtl();
+  }, 1000);
+
+  /* ---- gestures: swipe = next/prev, double tap = like ---- */
+  function gestFx(sym){ const g = $('gest'); g.textContent = sym; shake(g, 'go'); }
+  let gx = 0, gy = 0, gt = 0, lastTap = 0;
+  const blockedG = e => e.target.closest && e.target.closest('#panel, #lib, #cardM, #player, #ctrl, #setup, input, button, a, textarea');
+  addEventListener('touchstart', e => { if (blockedG(e) || e.touches.length > 1) return; const t = e.touches[0]; gx = t.clientX; gy = t.clientY; gt = Date.now(); }, { passive:true });
+  addEventListener('touchend', e => {
+    if (blockedG(e) || !gt) return;
+    const t = e.changedTouches[0], dx = t.clientX - gx, dy = t.clientY - gy, dt = Date.now() - gt; gt = 0;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 70 && dt < 700){ if (dx < 0){ nextTrack(); gestFx('⏭'); } else { prevTrack(); gestFx('⏮'); } lastTap = 0; return; }
+    if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && dt < 300){
+      const now = Date.now();
+      if (now - lastTap < 330){ lastTap = 0; if (!liked) toggleLike(); gestFx('❤️'); } else lastTap = now;
+    }
+  }, { passive:true });
+  addEventListener('dblclick', e => { if (blockedG(e) || matchMedia('(pointer:coarse)').matches) return; if (!liked) toggleLike(); gestFx('❤️'); });
 
   /* ================= ANIMATION LOOP ================= */
   const fmt = ms => { const s = Math.max(0, ms/1000|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); };
@@ -1681,7 +1989,7 @@
     ];
     let ti = 0;
     setCover(c.toDataURL());
-    demoCtl = { next:() => play((ti + 1) % tracks.length), prev:() => play((ti + tracks.length - 1) % tracks.length) };
+    demoCtl = { next:() => play((ti + 1) % tracks.length), prev:() => play((ti + tracks.length - 1) % tracks.length), play:i => play(i) };
     $('phName').textContent = 'Демо-виконавець';
     function play(i){
       ti = i; const T = tracks[i];
