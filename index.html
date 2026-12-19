@@ -818,7 +818,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-g';
+  const BUILD = '2026-12-19-h';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2087,7 +2087,7 @@
   function playItem(o){
     const t = o.t;
     if (o.qpos) return skipTo(o.qpos);
-    if (o.ctx && o.ctx.uri) return playBody({ context_uri:o.ctx.uri, offset:o.ctx.byPos ? { position:o.idx } : { uri:t.uri } }, o.idx);
+    if (o.ctx && o.ctx.uri) return playBody({ context_uri:o.ctx.uri, offset:{ uri:(t.linked_from && t.linked_from.uri) || t.uri } }, o.idx);
     if (o.ctx && o.ctx.uris){ const w = o.ctx.uris.slice(o.idx, o.idx + 100); return playBody({ uris:w, offset:{ position:0 } }); }
     if (t.album && t.album.uri) return playBody({ context_uri:t.album.uri, offset:{ uri:t.uri } }, Math.max(0, (t.track_number || 1) - 1));
     return playBody({ uris:[t.uri] });
@@ -2391,10 +2391,10 @@
     const box = $('clist'); if (!box) return;
     const start = pg.list.length;
     pg.list = pg.list.concat(got); pg.off = pg.list.length; pg.total = total;
-    const ctx = pg.kind === 'liked' ? null : { uri:pg.uri, byPos:pg.kind === 'playlist' };
+    const ctx = pg.kind === 'liked' ? null : { uri:pg.uri };
     let h = got.map((t, i) => {
       const idx = start + i;
-      const o = pg.kind === 'liked' ? { t, ctx:{ uris:pg.list.map(x => x.uri) }, idx } : { t, ctx, idx:t._pos != null ? t._pos : idx };
+      const o = pg.kind === 'liked' ? { t, ctx:{ uris:pg.list.map(x => x.uri) }, idx } : { t, ctx, idx };
       return trRow(o, pg.kind === 'album' ? (t.track_number || idx + 1) : null);
     }).join('');
     if (!pg.list.length) h = pg.kind === 'playlist'
