@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Сторінка з текстом пісні під музику зі Spotify, з власними налаштуваннями вигляду. Можна вибрати стиль тексту (едіт, кінетика, друкарка, глітч, неон, класика), фон (обкладинка, градієнт, частинки, хвилі, своє фото), шрифт, кольори, розмір і тряску. Без входу працює демо-пісня. Схоже на тексти в Spotify чи Apple Music і на тікток-едіти.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Rubik:wght@500;800&family=Montserrat:wght@500;800&family=Russo+One&family=Rubik+Mono+One&family=Playfair+Display:ital,wght@1,700&family=Caveat:wght@700&family=Comfortaa:wght@700&family=Underdog&family=Ruslan+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@500;800&family=Manrope:wght@500;800&family=Onest:wght@500;800&family=Rubik:wght@500;800&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@1,700&family=Caveat:wght@700&display=swap">
 <style>
   :root { --c1:#3a1c71; --c2:#d76d77; --c3:#ffaf7b; --ac:#ffd1a8; --tx:#fff; --fs:1; --sh:50; --dim:.25;
           --ff:"Unbounded"; --cov:none; }
@@ -28,7 +28,7 @@
   #bg { position:fixed; inset:-80px; overflow:hidden; z-index:0; }
   #bg > * { position:absolute; inset:0; display:none; }
   #bgCover { inset:-20%; background-size:cover; background-position:center;
-    filter:blur(80px) saturate(1.6) brightness(.55); transform:scale(1.2); opacity:.75; transition:background-image 1.2s; }
+    filter:blur(80px) saturate(1.6) brightness(.55); transform:scale(1.2); opacity:.75; }
   #blobs { overflow:hidden; }
   .blob { position:absolute; width:70vmax; height:70vmax; border-radius:50%;
     filter:blur(90px); opacity:.55; mix-blend-mode:screen; transition:background 2s, opacity .3s; }
@@ -76,7 +76,7 @@
   #intro.go { display:flex; animation:introBg 3.2s forwards; }
   @keyframes introBg { 0% { opacity:0; } 12%, 72% { opacity:1; } 100% { opacity:0; } }
   #intro .it1 { font-weight:800; font-size:calc(clamp(34px,6vw,96px) * var(--fs)); line-height:1.05; animation:itT 3.2s forwards; }
-  @keyframes itT { 0% { letter-spacing:.5em; opacity:0; filter:blur(12px); } 25% { letter-spacing:.03em; opacity:1; filter:none; } 100% { letter-spacing:.1em; } }
+  @keyframes itT { 0% { letter-spacing:.5em; opacity:0; filter:blur(12px); transform:scale(.86); } 25% { letter-spacing:.03em; opacity:1; filter:none; } 100% { letter-spacing:.1em; } }
   #intro .it2 { font:600 clamp(14px,1.6vw,22px) -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; letter-spacing:.3em;
     text-transform:uppercase; animation:itA 3.2s forwards; }
   #intro .it2::before { content:''; display:block; width:60px; height:2px; background:var(--ac); margin:0 auto 1.4vh; }
@@ -102,7 +102,7 @@
   #player button { background:none; color:#fff; width:44px; height:44px; padding:0; display:grid; place-items:center; }
   #player svg { width:22px; height:22px; fill:currentColor; }
   #pLike svg { fill:none; stroke:currentColor; stroke-width:2; }
-  #pLike.on svg { fill:#1ed760; stroke:#1ed760; }
+  #pLike.on svg { fill:var(--ui); stroke:var(--ui); }
   #pSeek { width:clamp(90px,20vw,260px); accent-color:#fff; margin-left:6px; height:32px; }
   /* ===== app shell ===== */
   #ctrl { display:none; }
@@ -125,8 +125,8 @@
   .ib.big svg { width:34px; height:34px; }
   .ib.play { width:64px; height:64px; background:#fff; color:#000; }
   .ib.play svg { width:30px; height:30px; }
-  .ib.on { color:#1ed760; }
-  .ib.on::after { content:''; position:absolute; bottom:5px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#1ed760; }
+  .ib.on { color:var(--ui); }
+  .ib.on::after { content:''; position:absolute; bottom:5px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--ui); }
   #nRep i { position:absolute; top:11px; right:9px; font:800 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-style:normal; display:none; }
   #nRep.one i { display:block; }
   .nextra { display:flex; align-items:center; gap:8px; margin-top:4px; }
@@ -135,7 +135,7 @@
   .ib.sm svg { width:18px; height:18px; }
   .ib.sm.on::after { display:none; }
   #pLike svg { fill:none; stroke:currentColor; stroke-width:2; }
-  #pLike.on svg { fill:#1ed760; stroke:#1ed760; }
+  #pLike.on svg { fill:var(--ui); stroke:var(--ui); }
   #tabbar { position:fixed; left:0; right:0; bottom:0; z-index:7; display:grid; grid-template-columns:repeat(4,1fr);
     height:calc(64px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom);
     background:rgba(10,10,12,.9); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,.08);
@@ -168,7 +168,7 @@
   .sbox input { width:100%; padding:14px; border-radius:12px; border:0; background:#fff; color:#111; font-size:16px; font-weight:600; }
   .fchips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; }
   .fchip { flex:none; background:#2a2a2e; color:#fff; border-radius:999px; padding:8px 14px; font-size:14px; font-weight:600; min-height:38px; }
-  .fchip.on { background:#1ed760; color:#000; }
+  .fchip.on { background:var(--ui); color:#000; }
   .sec { font-size:20px; font-weight:800; margin:20px 2px 10px; }
   .topr { display:flex; gap:14px; align-items:center; background:#1f1f22; border-radius:14px; padding:14px; position:relative; cursor:pointer; min-height:124px; }
   .topr .c { width:96px; height:96px; border-radius:8px; background:#333 center/cover; flex:none; }
@@ -177,7 +177,7 @@
   .topr b { font-size:24px; display:block; overflow:hidden; text-overflow:ellipsis; }
   .topr span { opacity:.65; font-size:14px; }
   .topr .pbtn { position:absolute; right:14px; bottom:14px; }
-  .pbtn { width:52px; height:52px; border-radius:50%; background:#1ed760; color:#000; display:grid; place-items:center; padding:0; border:0; flex:none; }
+  .pbtn { width:52px; height:52px; border-radius:50%; background:var(--ui); color:#000; display:grid; place-items:center; padding:0; border:0; flex:none; }
   .pbtn svg { width:24px; height:24px; fill:#000; }
   .tr { display:flex; align-items:center; gap:12px; padding:6px 2px; border-radius:10px; cursor:pointer; min-height:60px; }
   .tr:active { background:rgba(255,255,255,.06); }
@@ -186,7 +186,7 @@
   .tr .x { flex:1; min-width:0; }
   .tr .x b { display:block; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tr .x span { display:block; font-size:13px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tr.now .x b { color:#1ed760; }
+  .tr.now .x b { color:var(--ui); }
   .more { background:none; color:#fff; opacity:.75; width:44px; height:44px; padding:0; font-size:22px; border-radius:50%; flex:none; letter-spacing:1px; }
   .hrow { display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
   .tile { flex:none; width:140px; scroll-snap-align:start; cursor:pointer; background:none; border:0; color:#fff; text-align:left; padding:0; border-radius:0; font:inherit; }
@@ -224,10 +224,10 @@
   .shi { display:flex; align-items:center; gap:14px; width:100%; background:none; color:#fff; border:0; border-radius:10px; padding:12px 10px; font-size:16px;
     font-weight:500; text-align:left; min-height:50px; }
   .shi:active { background:rgba(255,255,255,.07); }
-  .shi.on { color:#1ed760; }
+  .shi.on { color:var(--ui); }
   .shl { font-size:13px; opacity:.55; padding:12px 10px 4px; font-weight:700; }
   .shrow { display:flex; align-items:center; gap:12px; padding:8px 10px; }
-  .shrow input { flex:1; accent-color:#1ed760; height:32px; }
+  .shrow input { flex:1; accent-color:var(--ui); height:32px; }
   .shchips { display:flex; flex-wrap:wrap; gap:8px; padding:4px 10px 8px; }
   /* title words in lyrics */
   .tw.tw-glow { color:#ffd35a !important; text-shadow:0 0 .3em #ffb300, 0 0 .9em rgba(255,179,0,.6) !important; }
@@ -311,7 +311,7 @@
   #ctrl { transition:opacity .4s ease, transform .6s cubic-bezier(.16,1,.3,1) !important; }
   .tabInd { position:absolute; top:6px; left:0; width:25%; height:3px; display:flex; justify-content:center; pointer-events:none;
     transform:translateX(calc(var(--ti,0) * 100%)); transition:transform .6s cubic-bezier(.16,1,.3,1); }
-  .tabInd::before { content:''; width:28px; height:3px; border-radius:3px; background:#1ed760; box-shadow:0 0 12px #1ed760; }
+  .tabInd::before { content:''; width:28px; height:3px; border-radius:3px; background:var(--ui); box-shadow:0 0 12px var(--ui); }
   #tabbar button.on svg { animation:tabPop .5s cubic-bezier(.34,1.56,.64,1); }
   @keyframes tabPop { 0% { transform:scale(.7) translateY(3px); } 100% { transform:none; } }
   button { transition:transform .5s cubic-bezier(.34,1.56,.64,1), background-color .25s, color .25s !important; }
@@ -319,8 +319,59 @@
   #pgBody { touch-action:pan-y; will-change:transform; }
   #sheet { animation:none !important; touch-action:pan-y; padding-top:22px !important; }
   #sheet::before { content:''; position:absolute; top:8px; left:50%; width:40px; height:5px; margin-left:-20px; border-radius:3px; background:rgba(255,255,255,.25); }
-  .burst { position:fixed; z-index:20; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; pointer-events:none; background:#1ed760; }
+  .burst { position:fixed; z-index:20; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; pointer-events:none; background:var(--ui); }
   @media (prefers-reduced-motion:reduce){ #nowCtl > * { filter:none !important; } }
+
+  /* ===== appearance (Оформлення) ===== */
+  @property --ui { syntax:'<color>'; inherits:true; initial-value:#1ed760; }
+  @property --c1 { syntax:'<color>'; inherits:true; initial-value:#3a1c71; }
+  @property --c2 { syntax:'<color>'; inherits:true; initial-value:#d76d77; }
+  @property --c3 { syntax:'<color>'; inherits:true; initial-value:#ffaf7b; }
+  :root { --ui:#1ed760; transition:--ui 1s ease, --c1 1.4s ease, --c2 1.4s ease, --c3 1.4s ease; }
+  .tabInd::before { background:var(--ui) !important; box-shadow:0 0 12px var(--ui) !important; }
+  #pgUi { width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.1); color:#fff; padding:0; display:grid; place-items:center; flex:none; }
+  #pgUi svg { width:20px; height:20px; fill:currentColor; }
+  #pgUi[hidden] { display:none; }
+  .uisw { display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:7px; vertical-align:-2px; box-shadow:0 0 0 1px rgba(255,255,255,.3); }
+  #sheet .chip.sel { background:#fff; color:#000; }
+  /* look: transparent glass */
+  :root[data-look=glass] #pages { background:rgba(12,12,16,.28) !important; backdrop-filter:blur(34px) saturate(1.5); -webkit-backdrop-filter:blur(34px) saturate(1.5); }
+  :root[data-look=glass] #tabbar { background:rgba(255,255,255,.05) !important; backdrop-filter:blur(30px) saturate(1.6); -webkit-backdrop-filter:blur(30px) saturate(1.6); border-top-color:rgba(255,255,255,.12); }
+  :root[data-look=glass] #mini { background:rgba(255,255,255,.1); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  :root[data-look=glass] .sbox { background:transparent; }
+  :root[data-look=glass] .sbox input { background:rgba(255,255,255,.14); color:#fff; }
+  :root[data-look=glass] .sbox input::placeholder { color:rgba(255,255,255,.6); }
+  :root[data-look=glass] .fchip:not(.on), :root[data-look=glass] .topr { background:rgba(255,255,255,.09); }
+  :root[data-look=glass] #sheet { background:rgba(30,30,36,.55); backdrop-filter:blur(34px) saturate(1.6); -webkit-backdrop-filter:blur(34px) saturate(1.6); }
+  :root[data-look=glass] #nowCtl { background:linear-gradient(transparent, rgba(0,0,0,.25) 35%, rgba(0,0,0,.45)) !important; }
+  /* look: OLED black */
+  :root[data-look=oled] #pages, :root[data-look=oled] .sbox { background:#000 !important; }
+  :root[data-look=oled] #tabbar { background:#000 !important; border-top-color:#1a1a1a; }
+  :root[data-look=oled] #mini, :root[data-look=oled] #sheet { background:#121212; }
+  /* look: tinted by cover */
+  :root[data-look=tint] #pages { background:linear-gradient(180deg, color-mix(in srgb, var(--c1) 45%, #0e0e10) 0%, #0e0e10 55%) !important; }
+  :root[data-look=tint] .sbox { background:transparent; }
+  :root[data-look=tint] #tabbar { background:color-mix(in srgb, var(--c1) 18%, rgba(8,8,10,.86)) !important; }
+  :root[data-look=tint] #mini { background:color-mix(in srgb, var(--c1) 40%, #1c1c20); }
+  /* tab bar: floating pill */
+  :root[data-bar=float] #tabbar { left:12px; right:12px; bottom:max(env(safe-area-inset-bottom), 10px); height:62px !important; padding-bottom:0 !important;
+    border-radius:31px; border:1px solid rgba(255,255,255,.12); box-shadow:0 12px 40px rgba(0,0,0,.45); overflow:hidden; }
+  :root[data-bar=float] #pages { bottom:calc(74px + max(env(safe-area-inset-bottom), 10px)) !important; }
+  :root[data-bar=float] .tabInd { top:4px; }
+  /* tab bar: icons only */
+  :root[data-bar=icons] #tabbar span:not(.tabInd) { display:none; }
+  :root[data-bar=icons] #tabbar { height:calc(52px + max(env(safe-area-inset-bottom), 8px)) !important; }
+  :root[data-bar=icons] #pages { bottom:calc(52px + max(env(safe-area-inset-bottom), 8px)) !important; }
+  :root[data-bar=icons] #tabbar svg { width:26px; height:26px; }
+  /* track morph */
+  .cghost { position:absolute; inset:0; border-radius:inherit; background:center/cover no-repeat; pointer-events:none; }
+  #cover { position:relative; }
+  body.trk #cover { transform:none !important; opacity:1 !important; filter:none !important; }
+  /* idle helper */
+  #msg .idle { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  #msg .idle small { font-size:.62em; opacity:.8; max-width:22em; }
+  #msg .idlebtn { background:var(--ui); color:#000; border:0; border-radius:999px; padding:14px 24px; font:700 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; opacity:1; }
+  body:has(#msg .idle) #msg { opacity:1; }
 
   /* ===== launch animation ===== */
   #boot { position:fixed; inset:0; z-index:60; background:#000; display:grid; place-items:center; overflow:hidden; cursor:pointer;
@@ -391,7 +442,7 @@
   .lback b { font-size:17px; flex:1; }
   .li { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:12px; cursor:pointer; min-height:60px; }
   .li:hover, .li:active { background:rgba(255,255,255,.07); }
-  .li.now b { color:#1ed760; }
+  .li.now b { color:var(--ui); }
   .lc { width:48px; height:48px; border-radius:8px; flex:none; background:#333 center/cover; }
   .li.round .lc { border-radius:50%; }
   .lt { flex:1; min-width:0; }
@@ -463,7 +514,7 @@
   #single { position:absolute; inset:0; display:none; place-items:center; padding:6vh 6vw; }
   [data-mode=edit] #single, [data-mode=kin] #single, [data-mode=type] #single, [data-mode=glitch] #single,
   [data-mode=neon] #single, [data-mode=horror] #single, [data-mode=whisper] #single, [data-mode=stamp] #single,
-  [data-mode=kara] #single { display:grid; }
+  [data-mode=kara] #single, [data-mode=soft] #single { display:grid; }
   #stage { container-type:size; }
   [data-align=left] #single { justify-items:start; }
   .sl { grid-area:1/1; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
@@ -500,9 +551,18 @@
   [data-mode=kin] .w.big { color:var(--ac); }
   /* typewriter */
   [data-mode=type] .sl { font-weight:700; }
-  [data-mode=type] .ch { opacity:0; }
-  [data-mode=type] .ch.on { opacity:1; }
-  [data-mode=type] .ch.cur { box-shadow:3px 0 0 var(--ac); animation:blink .8s steps(1) infinite; }
+  [data-mode=type] .ch { opacity:0; transform:translateY(.14em); filter:blur(4px); position:relative;
+    transition:opacity .28s ease, transform .45s cubic-bezier(.16,1,.3,1), filter .35s ease; }
+  [data-mode=type] .ch.on { opacity:1; transform:none; filter:none; }
+  [data-mode=type] .ch.cur::after { content:''; position:absolute; right:-.07em; top:.12em; bottom:.08em; width:.07em; border-radius:.05em;
+    background:var(--ac); box-shadow:0 0 .4em var(--ac); animation:caret 1.05s ease-in-out infinite; }
+  @keyframes caret { 0%, 100% { opacity:1; } 50% { opacity:.12; } }
+  /* soft */
+  [data-mode=soft] .sl { font-weight:700; }
+  [data-mode=soft] .w { opacity:.14; filter:blur(5px); transform:translateY(.16em);
+    transition:opacity .7s cubic-bezier(.16,1,.3,1), filter .7s ease, transform .9s cubic-bezier(.16,1,.3,1), color .5s, text-shadow .5s; }
+  [data-mode=soft] .w.on { opacity:1; filter:none; transform:none; }
+  [data-mode=soft] .w.last { text-shadow:0 0 .6em color-mix(in srgb, var(--ac) 55%, transparent); }
   @keyframes blink { 50% { box-shadow:none; } }
   /* glitch */
   [data-mode=glitch] .w { opacity:0; }
@@ -633,7 +693,7 @@
 
   /* ---------- buttons ---------- */
   button { cursor:pointer; border:0; border-radius:999px; font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    padding:14px 22px; background:#1ed760; color:#000; }
+    padding:14px 22px; background:var(--ui); color:#000; }
   #ctrl { position:fixed; right:16px; top:16px; z-index:4; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;
     opacity:0; transition:opacity .4s; pointer-events:none; }
   body.ui #ctrl { opacity:1; pointer-events:auto; }
@@ -778,7 +838,7 @@
   <button data-v="queue"><svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm13 0l5-3v6z"/></svg><span>Черга</span></button>
 </nav>
 <section id="pages" aria-live="polite">
-  <div id="pageHead"><button id="pgBack" aria-label="Назад" hidden>‹</button><h2 id="pgTitle"></h2></div>
+  <div id="pageHead"><button id="pgBack" aria-label="Назад" hidden>‹</button><h2 id="pgTitle"></h2><button id="pgUi" aria-label="Оформлення" hidden><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 9.8C22 6 17.5 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></button></div>
   <div id="pgBody"></div>
   <div id="mini"><div class="mc"></div><div class="mt"><b id="mTitle">—</b><span id="mArtist"></span></div>
     <button class="ib" id="mPlay" aria-label="Пауза або відтворення"><svg viewBox="0 0 24 24"><path id="mIco" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
@@ -818,7 +878,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-h';
+  const BUILD = '2026-12-19-i';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -832,10 +892,12 @@
     } catch(e){}
   }
   setTimeout(checkUpdate, 4000);
+  setTimeout(() => { try { initWeb(); } catch(e){} }, 2500);
   setInterval(checkUpdate, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   const REDIRECT = location.origin + location.pathname;
-  const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-read-recently-played';
+  const IS_DESK = !/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const SCOPES = 'streaming user-read-email user-read-private user-read-currently-playing user-read-playback-state user-modify-playback-state user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-read-recently-played';
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
     set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } },
@@ -854,20 +916,19 @@
   let bgImage = store.get('ly_bgimg');
   let coverCols = ['#3a1c71','#d76d77','#ffaf7b'];
 
-  const MODES = [['edit','Едіт'],['kin','Кінетика'],['type','Друкарка'],['glitch','Глітч'],['neon','Неон'],['chat','Переписка'],
-                 ['horror','Жах'],['whisper','Шепіт'],['stamp','Удар'],['kara','Караоке'],['classic','Класика']];
+  const MODES = [['edit','Едіт'],['soft','М\'який'],['kin','Кінетика'],['type','Друкарка'],['chat','Переписка'],['kara','Караоке'],['classic','Класика']];
   const BGS = [['cover','Обкладинка'],['blobs','Плями'],['grad','Градієнт'],['particles','Частинки'],['waves','Хвилі'],
                ['fog','Туман'],['tv','ТВ-шум'],['yt','Кліп з YouTube'],['image','Своє фото'],['black','Чорний']];
-  const FONTS = ['Unbounded','Rubik','Montserrat','Russo One','Rubik Mono One','Playfair Display','Caveat','Comfortaa','Underdog','Ruslan Display'];
+  const FONTS = ['Unbounded','Inter','Manrope','Onest','Montserrat','Rubik','Playfair Display','Caveat'];
+  if (!MODES.some(m => m[0] === user.mode)) user.mode = 'soft';
+  if (!FONTS.includes(user.font)) user.font = 'Unbounded';
+  cfg = Object.assign({}, user);
   const PRESETS = [
     ['Тікток-едіт', { mode:'edit', bg:'cover', font:'Unbounded', upper:'on', shake:70, colors:'auto', align:'center', side:'off', size:110 }],
-    ['Неонова ніч', { mode:'neon', bg:'waves', font:'Russo One', upper:'on', shake:30, colors:'custom', c1:'#ff2bd6', c2:'#00f0ff', side:'off' }],
-    ['Глітч', { mode:'glitch', bg:'particles', font:'Rubik Mono One', upper:'on', shake:90, hit:'all', colors:'custom', c1:'#ff003c', c2:'#00e5ff', side:'off', size:90 }],
+    ['М\'яко', { mode:'soft', bg:'cover', font:'Manrope', upper:'off', shake:0, colors:'auto', align:'center', side:'on', size:105 }],
+    ['Мінімал', { mode:'soft', bg:'black', font:'Inter', upper:'off', shake:0, colors:'auto', align:'center', side:'off', size:115 }],
     ['Вибух слів', { mode:'kin', bg:'grad', font:'Rubik', upper:'off', shake:60, colors:'auto', side:'off' }],
     ['Рукопис', { mode:'type', bg:'blobs', font:'Caveat', upper:'off', shake:0, colors:'custom', c1:'#f7971e', c2:'#7b2ff7', side:'on', size:130 }],
-    ['Морок', { mode:'horror', bg:'fog', font:'Underdog', upper:'off', shake:45, colors:'custom', c1:'#8b0000', c2:'#3a3a40', side:'off', size:115 }],
-    ['Удар', { mode:'stamp', bg:'tv', font:'Russo One', upper:'on', shake:70, colors:'custom', c1:'#ffffff', c2:'#ff1e1e', side:'off' }],
-    ['Шепіт', { mode:'whisper', bg:'fog', font:'Playfair Display', upper:'off', shake:0, colors:'custom', c1:'#6c7a89', c2:'#1d2733', side:'off', size:95 }],
     ['Переписка', { mode:'chat', bg:'blobs', font:'Rubik', upper:'off', shake:30, colors:'auto', side:'off' }],
     ['Вініл', { mode:'classic', bg:'cover', font:'Montserrat', upper:'off', shake:0, colors:'auto', align:'left', side:'on', cover:'vinyl' }],
     ['Спокійно', { mode:'classic', bg:'cover', font:'Montserrat', upper:'off', shake:0, colors:'auto', align:'left', side:'on', size:100 }]
@@ -1230,7 +1291,7 @@
     schedule(j.is_playing ? Math.min(4000, Math.max(700, left + 400)) : 8000);
   }
 
-  function setIdle(){ st.playing = false; document.body.classList.add('paused'); }
+  function setIdle(){ st.playing = false; document.body.classList.add('paused'); if (!curTrack) idleHelp(); }
 
   /* ================= TRACK CHANGE ================= */
   function onTrack(it){
@@ -1242,12 +1303,26 @@
     $('tDur').textContent = fmt(it.duration_ms);
     $('phName').textContent = it.artists.map(a=>a.name).join(', ');
     setCover(img);
-    intro();
+    clearTimeout(intro.d); $('intro').classList.remove('go'); intro.d = setTimeout(intro, 650);
     if (cfg.bg === 'yt' || user.bg === 'yt'){ yt.trackKey = null; ytForTrack(); }
     loadLyrics(it);
   }
+  function morphOut(el, old, ms){
+    if (!el || !old) return;
+    el.querySelectorAll('.cghost').forEach(g => g.remove());
+    const g = document.createElement('div'); g.className = 'cghost'; g.style.backgroundImage = `url("${old}")`; el.appendChild(g);
+    const a = g.animate([{ opacity:1, transform:'scale(1)', filter:'blur(0)' }, { opacity:0, transform:'scale(.94)', filter:'blur(10px)' }],
+      { duration:ms, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
+    a.onfinish = () => g.remove();
+  }
   function setCover(img){
     document.body.classList.add('trk'); clearTimeout(setCover.t); setCover.t = setTimeout(() => document.body.classList.remove('trk'), 380);
+    const old = coverUrl;
+    if (old && img && old !== img){
+      morphOut($('cover'), old, 600); morphOut($('bgCover'), old, 1100);
+      $('cover').animate([{ transform:'scale(1.07)', filter:'blur(8px)', opacity:.5 }, { transform:'scale(1)', filter:'blur(0)', opacity:1 }],
+        { duration:750, easing:'cubic-bezier(.16,1,.3,1)' });
+    }
     coverUrl = img;
     root.style.setProperty('--cov', img ? `url("${img}")` : 'none');
     $('cover').style.backgroundImage = img ? `url("${img}")` : '';
@@ -1277,7 +1352,7 @@
         if (!list.length) return;
         const pick = i => (list[i] || list[0]).c;
         coverCols = [pick(0), pick(1), pick(2)];
-        applyColors();
+        applyColors(); if (typeof uiAccent === 'function') try { uiAccent(); } catch(e){}
       } catch(e){ /* canvas blocked: keep defaults */ }
     };
     im.src = url;
@@ -1428,7 +1503,7 @@
     wrap.appendChild(sl);
     if (hit){
       shake(wrap, 'hit');
-      if (['edit','glitch','horror','stamp'].includes(cfg.mode)){
+      if (cfg.mode === 'edit'){
         const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
       }
     }
@@ -1676,12 +1751,11 @@
     if (!n){ autoPick = null; return; }
     const dark = d / n, love = lv / n, sps = songRate * 1000;
     let name;
-    if (dark > .035) name = sps > 4.5 ? 'Удар' : 'Морок';
-    else if (dark > .02 && sps < 3.2) name = 'Шепіт';
+    if (dark > .02) name = sps > 4.5 ? 'Тікток-едіт' : 'Мінімал';
     else if (love > .03) name = 'Переписка';
     else if (sps > 5) name = 'Тікток-едіт';
     else if (sps < 3) name = 'Рукопис';
-    else { let h = 0; for (const ch of String(st.id)) h = (h * 31 + ch.charCodeAt(0)) | 0; name = ['Неонова ніч','Вибух слів','Глітч','Тікток-едіт'][Math.abs(h) % 4]; }
+    else { let h = 0; for (const ch of String(st.id)) h = (h * 31 + ch.charCodeAt(0)) | 0; name = ['М\'яко','Вибух слів','Тікток-едіт'][Math.abs(h) % 3]; }
     const pr = PRESETS.find(x => x[0] === name)[1];
     autoPick = { mode:pr.mode, font:pr.font, upper:pr.upper, colors:pr.colors, c1:pr.c1 || user.c1, c2:pr.c2 || user.c2 };
     if (!['yt','image'].includes(user.bg)) autoPick.bg = pr.bg;
@@ -1888,7 +1962,7 @@
       const opt = { method, headers:{ Authorization:'Bearer ' + token } };
       if (body){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
       const r = await fetch('https://api.spotify.com/v1' + path, opt);
-      if (r.status === 404) toast('Немає активного пристрою: увімкни музику в Spotify');
+      if (r.status === 404){ if (!sp.quiet) toast(IS_DESK ? 'Немає активного пристрою: натисни «Грати тут»' : 'Немає активного пристрою: відкрий Spotify на телефоні чи ПК'); idleHelp(true); }
       else if (r.status === 403) toast('Spotify не дозволив: натисни «Вийти» й увійди знову (потрібен новий дозвіл)');
       else if (r.status === 401) store.del('sp_access');
       if (path.startsWith('/me/player')) schedule(400);
@@ -1900,7 +1974,73 @@
     st.progress = curPos(); st.at = now; st.playing = !st.playing;
     document.body.classList.toggle('paused', !st.playing);
     if (DEMO) return;
+    if (st.playing && !curTrack){ startSomewhere(); return; }
     sp('PUT', st.playing ? '/me/player/play' : '/me/player/pause');
+  }
+
+  /* ---- devices: pick one automatically, or play right here (desktop) ---- */
+  const web = { id:null, player:null, loading:null, failed:false };
+  function hasStreaming(){ return /\bstreaming\b/.test(store.get('sp_scope') || ''); }
+  function initWeb(){
+    if (DEMO || !IS_DESK || web.failed || !hasStreaming()) return Promise.resolve(null);
+    if (web.id) return Promise.resolve(web.id);
+    if (web.loading) return web.loading;
+    web.loading = new Promise(res => {
+      const done = id => { web.loading = null; res(id); };
+      const t = setTimeout(() => done(null), 15000);
+      const make = () => {
+        try {
+          const pl = new Spotify.Player({ name:'Spotify Neo', volume:.8, getOAuthToken:cb => getToken().then(cb).catch(()=>{}) });
+          pl.addListener('ready', ({ device_id }) => { web.id = device_id; clearTimeout(t); done(device_id); });
+          pl.addListener('not_ready', () => { web.id = null; });
+          ['initialization_error','authentication_error','account_error'].forEach(ev => pl.addListener(ev, () => { web.failed = true; clearTimeout(t); done(null); }));
+          pl.connect(); web.player = pl;
+        } catch(e){ web.failed = true; clearTimeout(t); done(null); }
+      };
+      if (window.Spotify && Spotify.Player) make();
+      else { window.onSpotifyWebPlaybackSDKReady = make;
+        const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.onerror = () => { web.failed = true; clearTimeout(t); done(null); };
+        document.head.appendChild(sc); }
+    });
+    return web.loading;
+  }
+  // unlock audio in the browser on the first real tap/click
+  ['pointerdown','keydown'].forEach(ev => addEventListener(ev, () => { try { web.player && web.player.activateElement && web.player.activateElement(); } catch(e){} }, { capture:true }));
+  async function bestDevice(allowWeb){
+    const j = await spJ('/me/player/devices'); const devs = ((j && j.devices) || []).filter(d => d.id && !d.is_restricted);
+    const last = store.get('ly_dev');
+    const d = devs.find(d => d.is_active) || devs.find(d => d.id === last) || devs.find(d => d.id !== web.id && d.type === 'Computer')
+      || devs.find(d => d.id !== web.id) || devs.find(d => d.id === web.id);
+    if (d) return d;
+    if (allowWeb){ const id = await initWeb(); if (id) return { id, name:'Spotify Neo (тут)' }; }
+    return null;
+  }
+  async function startSomewhere(d){
+    d = d || await bestDevice(true);
+    if (!d){ toast(IS_DESK ? 'Не бачу жодного Spotify. Відкрий його або натисни «Увійти знову»' : 'Відкрий Spotify на телефоні чи ПК'); st.playing = false; document.body.classList.add('paused'); return; }
+    const r = await sp('PUT', '/me/player', { device_ids:[d.id], play:true });
+    if (r && (r.ok || r.status === 202)){ toast('Грає на «' + d.name + '»'); store.set('ly_dev', d.id); schedule(900); }
+  }
+  async function idleHelp(force){
+    if (DEMO || curTrack) return;
+    if (!force && Date.now() - (idleHelp.at || 0) < 15000) return;
+    idleHelp.at = Date.now();
+    const d = await bestDevice(false);
+    if (curTrack) return;
+    let h;
+    if (d) h = `<div class="idle">Spotify відкритий на «${esc(d.name)}»<button class="idlebtn" data-idle="dev">▶ Грати там</button></div>`;
+    else if (IS_DESK && hasStreaming()) h = `<div class="idle">Spotify ніде не грає<button class="idlebtn" data-idle="here">▶ Грати тут</button><small>Музика гратиме прямо з цієї вкладки</small></div>`;
+    else if (IS_DESK) h = `<div class="idle">Spotify ніде не грає<button class="idlebtn" data-idle="relog">Увійти знову</button><small>Один раз, щоб музика могла грати прямо з цієї вкладки</small></div>`;
+    else h = `<div class="idle">Увімкни музику в Spotify 🎧<small>Або просто відкрий застосунок Spotify: тут з'явиться кнопка «Грати»</small></div>`;
+    $('msg').innerHTML = h; $('msg').style.display = 'flex';
+    $('msg').onclick = async e => {
+      const b = e.target.closest('[data-idle]'); if (!b) return;
+      if (b.dataset.idle === 'relog'){ logout(); return; }
+      b.disabled = true; b.textContent = 'Запускаю…';
+      if (b.dataset.idle === 'here'){ try { web.player && web.player.activateElement && await web.player.activateElement(); } catch(err){} }
+      await startSomewhere(b.dataset.idle === 'dev' ? d : await bestDevice(true));
+      b.disabled = false;
+    };
   }
   function nextTrack(){ if (DEMO){ demoCtl && demoCtl.next(); return; } sp('POST', '/me/player/next'); }
   function prevTrack(){
@@ -2073,14 +2213,17 @@
       demoCtl && demoCtl.play(String(u).endsWith('1') ? 1 : 0);
       return;
     }
+    sp.quiet = true;
     let r = await sp('PUT', '/me/player/play', body);
     if (r && !r.ok && r.status !== 404 && body.offset && body.offset.uri && fallbackPos != null){
       body.offset = { position:fallbackPos }; r = await sp('PUT', '/me/player/play', body);
     }
     if (r && r.status === 404){
-      const j = await spJ('/me/player/devices'); const d = ((j && j.devices) || [])[0];
+      const d = await bestDevice(true);
       if (d){ r = await sp('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), body); if (r && r.ok) toast('Грає на «' + d.name + '»'); }
+      else toast(IS_DESK ? 'Не вийшло запустити плеєр тут. Відкрий Spotify або увійди знову' : 'Відкрий Spotify на телефоні чи ПК: він з\'явиться тут як пристрій');
     }
+    sp.quiet = false;
     if (r && r.ok) schedule(700);
   }
   // o = { t:track, ctx:{uri,byPos}|{uris}|null, idx, qpos }
@@ -2224,6 +2367,7 @@
   function showPage(){
     const s = stacks[view], pg = s[s.length - 1];
     $('pgBack').hidden = s.length < 2;
+    $('pgUi').hidden = !(view === 'library' && s.length < 2);
     $('pgTitle').textContent = pg.title || TITLES[pg.t] || '';
     $('pgBody').scrollTop = 0;
     animPg(pgAnim); pgAnim = 'in-fade';
@@ -2449,6 +2593,49 @@
     anim($('sheetBg'), [{ opacity:1 }, { opacity:0 }], { duration:240, fill:'forwards' });
     a.finished.catch(()=>{}).then(() => { sh.hidden = $('sheetBg').hidden = true; a.cancel(); $('sheetBg').getAnimations && $('sheetBg').getAnimations().forEach(x => x.cancel()); });
   }
+  /* ---- appearance (Оформлення) ---- */
+  const UI_DEF = { acc:'green', look:'classic', bar:'classic' };
+  let ui = Object.assign({}, UI_DEF);
+  try { Object.assign(ui, JSON.parse(store.get('ly_ui') || '{}')); } catch(e){}
+  const ACCS = [['green','Spotify','#1ed760'],['cover','Від обкладинки',''],['silver','Срібло','#dfe3ec'],['violet','Фіалка','#a78bfa'],
+                ['pink','Рожевий','#ff5fa2'],['orange','Помаранч','#ff9f43'],['blue','Блакить','#4cc9f0']];
+  const LOOKS = [['classic','Класичне'],['glass','Прозоре'],['tint','Під обкладинку'],['oled','Чорне (OLED)']];
+  const BARS = [['classic','Звичайна'],['float','Плаваюча'],['icons','Лише іконки']];
+  function vivid(col){
+    let r = 30, g = 215, b = 96, m;
+    if ((m = /^#([0-9a-f]{6})$/i.exec(col))){ const n = parseInt(m[1], 16); r = n >> 16; g = (n >> 8) & 255; b = n & 255; }
+    else if ((m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(col))){ r = +m[1]; g = +m[2]; b = +m[3]; }
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0, sat = 0, l = (mx + mn) / 2;
+    if (d){ sat = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    if (sat < .12) return 'hsl(0 0% 88%)';
+    return `hsl(${Math.round(h)} ${Math.round(Math.max(sat, .62) * 100)}% ${Math.round(Math.min(.72, Math.max(.6, l)) * 100)}%)`;
+  }
+  function uiAccent(){
+    let c;
+    if (ui.acc === 'cover'){ const cand = coverCols.slice().sort((a, b) => satOf(b) - satOf(a)); c = vivid(cand[0]); }
+    else c = (ACCS.find(a => a[0] === ui.acc) || ACCS[0])[2];
+    root.style.setProperty('--ui', c);
+  }
+  function satOf(col){ const m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(col) || []; const v = [+m[1] || 0, +m[2] || 0, +m[3] || 0];
+    const mx = Math.max(...v), mn = Math.min(...v); return mx ? (mx - mn) / mx : 0; }
+  function applyUi(){ root.dataset.look = ui.look; root.dataset.bar = ui.bar; uiAccent(); }
+  function uiSheet(){
+    const row = (k, arr) => `<div class="shchips">${arr.map(([v, l, c]) => `<button class="chip${ui[k] === v ? ' sel' : ''}" data-uk="${k}" data-uv="${v}">${
+      k === 'acc' ? `<i class="uisw" style="background:${c || 'conic-gradient(#ff5f6d,#ffc371,#47e5bc,#4cc9f0,#a78bfa,#ff5f6d)'}"></i>` : ''}${l}</button>`).join('')}</div>`;
+    openSheet('<div class="shl">Акцентний колір</div>' + row('acc', ACCS) + '<div class="shl">Оформлення</div>' + row('look', LOOKS) +
+      '<div class="shl">Нижня панель</div>' + row('bar', BARS) +
+      '<div class="shchips"><button class="chip" data-uk="reset">Як було спочатку</button></div>');
+    $('sheet').onclick = e => {
+      const b = e.target.closest('[data-uk]'); if (!b) return;
+      if (b.dataset.uk === 'reset') ui = Object.assign({}, UI_DEF); else ui[b.dataset.uk] = b.dataset.uv;
+      store.set('ly_ui', JSON.stringify(ui)); applyUi();
+      $('sheet').querySelectorAll('[data-uk]').forEach(x => x.classList.toggle('sel', ui[x.dataset.uk] === x.dataset.uv));
+    };
+  }
+  $('pgUi').onclick = uiSheet;
+  applyUi();
+
   let shDrag = null;
   $('sheet').addEventListener('touchstart', e => { if ($('sheet').scrollTop > 0 || e.target.closest('input')) return; shDrag = { y:e.touches[0].clientY, dy:0, t:Date.now() }; }, { passive:true });
   $('sheet').addEventListener('touchmove', e => { if (!shDrag) return; shDrag.dy = Math.max(0, e.touches[0].clientY - shDrag.y);
@@ -2498,12 +2685,13 @@
         return;
       }
       const d1 = e.target.closest('[data-d]');
-      if (d1){ const d = devs[+d1.dataset.d]; closeSheet(); pstate.device = d;
+      if (d1){ const d = devs[+d1.dataset.d]; closeSheet(); pstate.device = d; store.set('ly_dev', d.id);
         if (!DEMO) sp('PUT', '/me/player', { device_ids:[d.id], play:true }).then(r => { if (r && r.ok) toast('Музика тепер на «' + d.name + '»'); });
         else toast('Музика тепер на «' + d.name + '»'); }
     };
     const j = await spJ('/me/player/devices'); const devs = (j && j.devices) || [];
     const box = $('shDev'); if (!box) return;
+    if (IS_DESK && !web.id && hasStreaming()){ const id = await initWeb(); if (id && !devs.some(d => d.id === id)) devs.push({ id, name:'Spotify Neo (цей комп\'ютер)', type:'Computer' }); }
     box.innerHTML = devs.length ? devs.map((d, i) => `<button class="shi${d.is_active ? ' on' : ''}" data-d="${i}">${d.type === 'Smartphone' ? '📱' : d.type === 'Speaker' ? '🔊' : d.type === 'TV' ? '📺' : '💻'} ${esc(d.name)}${d.is_active ? ' · грає тут' : ''}</button>`).join('')
       : '<div class="lempty" style="padding:12px">Пристроїв не видно: відкрий Spotify на телефоні, ПК чи колонці</div>';
   }
