@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Сторінка з текстом пісні під музику зі Spotify, з власними налаштуваннями вигляду. Можна вибрати стиль тексту (едіт, кінетика, друкарка, глітч, неон, класика), фон (обкладинка, градієнт, частинки, хвилі, своє фото), шрифт, кольори, розмір і тряску. Без входу працює демо-пісня. Схоже на тексти в Spotify чи Apple Music і на тікток-едіти.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@500;800&family=Manrope:wght@500;800&family=Onest:wght@500;800&family=Rubik:wght@500;800&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@1,700&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@500;800&family=Manrope:wght@500;800&family=Onest:wght@500;800&family=Rubik:wght@500;800&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@1,700&family=Caveat:wght@700&family=Russo+One&family=Rubik+Mono+One&family=Comfortaa:wght@700&family=Underdog&family=Ruslan+Display&display=swap">
 <style>
   :root { --c1:#3a1c71; --c2:#d76d77; --c3:#ffaf7b; --ac:#ffd1a8; --tx:#fff; --fs:1; --sh:50; --dim:.25;
           --ff:"Unbounded"; --cov:none; }
@@ -884,7 +884,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-k';
+  const BUILD = '2026-12-19-l';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -925,7 +925,7 @@
   const MODES = [['edit','Едіт'],['soft','М\'який'],['kin','Кінетика'],['type','Друкарка'],['chat','Переписка'],['kara','Караоке'],['classic','Класика']];
   const BGS = [['cover','Обкладинка'],['blobs','Плями'],['grad','Градієнт'],['particles','Частинки'],['waves','Хвилі'],
                ['fog','Туман'],['tv','ТВ-шум'],['yt','Кліп з YouTube'],['image','Своє фото'],['black','Чорний']];
-  const FONTS = ['Unbounded','Inter','Manrope','Onest','Montserrat','Rubik','Playfair Display','Caveat'];
+  const FONTS = ['Unbounded','Inter','Manrope','Onest','Montserrat','Rubik','Playfair Display','Caveat','Russo One','Rubik Mono One','Comfortaa','Underdog','Ruslan Display'];
   if (!MODES.some(m => m[0] === user.mode)) user.mode = 'soft';
   if (!FONTS.includes(user.font)) user.font = 'Unbounded';
   cfg = Object.assign({}, user);
