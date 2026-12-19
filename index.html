@@ -367,6 +367,39 @@
   .cghost { position:absolute; inset:0; border-radius:inherit; background:center/cover no-repeat; pointer-events:none; }
   #cover { position:relative; }
   body.trk #cover { transform:none !important; opacity:1 !important; filter:none !important; }
+  /* pause screensaver */
+  #saver { position:fixed; inset:0; z-index:30; background:#000; color:#fff; overflow:hidden; cursor:pointer;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; }
+  #saver[hidden] { display:none; }
+  #saver .svbg { position:absolute; inset:-25%; background:var(--cov) center/cover; filter:blur(70px) saturate(1.5) brightness(.5);
+    animation:svDrift 40s ease-in-out infinite alternate; }
+  @keyframes svDrift { 0% { transform:scale(1.1) translate(-4%,-3%) rotate(-4deg); } 100% { transform:scale(1.3) translate(5%,4%) rotate(6deg); } }
+  #saver .svin { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.5vh;
+    padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px); animation:svFloat 26s ease-in-out infinite alternate; }
+  @keyframes svFloat { 0% { transform:translate(0,-2.5vh); } 100% { transform:translate(0,2.5vh); } }
+  .svclock { font:200 clamp(84px,22vw,230px) -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; letter-spacing:-.04em; line-height:1;
+    font-variant-numeric:tabular-nums; text-shadow:0 10px 60px rgba(0,0,0,.4); }
+  .svdate { font-size:clamp(16px,2.4vw,24px); font-weight:600; opacity:.75; text-transform:capitalize; }
+  .svtr { display:flex; align-items:center; gap:14px; margin-top:5vh; padding:12px 18px 12px 12px; border-radius:20px; max-width:min(520px,92vw);
+    background:rgba(255,255,255,.1); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .svc { width:64px; height:64px; border-radius:12px; background:#333 var(--cov) center/cover; flex:none; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .svtr b, .svtr span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .svtr b { font-size:17px; } .svtr span { font-size:14px; opacity:.7; margin-top:2px; }
+  /* video studio */
+  .cmtabs { display:flex; gap:8px; }
+  .cmview { position:relative; display:grid; place-items:center; }
+  #vidCv, #vidOut { height:min(58vh,560px); aspect-ratio:9/16; width:auto; max-width:90vw; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.6); background:#111; }
+  #vidCv[hidden], #vidOut[hidden], #vidRec[hidden], #vidLen[hidden], #vidGo[hidden] { display:none; }
+  #vidRec { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:min(80%,300px); background:rgba(0,0,0,.72); border-radius:14px;
+    padding:12px 14px; text-align:center; font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  #vidRec span { display:block; font-size:12px; opacity:.6; margin-top:6px; font-weight:500; }
+  .vbar { height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin-top:8px; overflow:hidden; }
+  .vbar i { display:block; height:100%; width:0; background:var(--ui); }
+  a.chip { border-radius:999px; }
+  .chip.vrecb { background:#ff2d55; color:#fff; padding:12px 22px; }
+  .chip.vrecb:disabled { opacity:.5; }
+  #cardM { background:rgba(0,0,0,.9) !important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); overflow-y:auto; }
+  @media (max-height:720px){ #vidCv, #vidOut { height:50vh; } }
   /* idle helper */
   #devPill { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 14px); transform:translateX(-50%); z-index:12; background:var(--ui); color:#000;
     border:0; border-radius:999px; padding:13px 22px; font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none;
@@ -851,14 +884,20 @@
 </section>
 <div id="gest"></div>
 <button id="devPill" hidden></button>
+<div id="saver" hidden><div class="svbg"></div><div class="svin"><div class="svclock" id="svClock">00:00</div><div class="svdate" id="svDate"></div>
+  <div class="svtr"><div class="svc"></div><div><b id="svT"></b><span id="svA"></span></div></div></div></div>
 <div id="sheetBg" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" hidden></div>
 
 <div id="cardM" hidden><div class="cm">
-  <img id="cardImg" alt="Картка з рядком пісні">
+  <div class="cmtabs"><button class="chip sel" id="tCard">🖼 Картка</button><button class="chip" id="tVid">🎬 Відео</button></div>
+  <div class="cmview"><img id="cardImg" alt="Картка з рядком пісні"><canvas id="vidCv" width="720" height="1280" hidden></canvas><video id="vidOut" playsinline muted loop autoplay hidden></video>
+    <div id="vidRec" hidden><b id="vidRecT">Записую…</b><div class="vbar"><i id="vidRecBar"></i></div><span>Не закривай і не згортай сторінку</span></div></div>
   <div class="chips"><button class="chip" id="cPrev">← Рядок</button><button class="chip" id="cNext">Рядок →</button></div>
-  <div class="chips"><button class="chip sel" id="cShare">Поділитися</button><a class="chip" id="cDl" download="lyrics-card.png" href="#">Завантажити</a><button class="chip" id="cClose">Закрити</button></div>
-  <p class="note">На iPad можна також натиснути й потримати картинку → «Додати в Фото».</p>
+  <div class="chips" id="vidLen" hidden><button class="chip" data-vl="line">Цей рядок</button><button class="chip sel" data-vl="15">15 с</button><button class="chip" data-vl="30">30 с</button><button class="chip" data-vl="60">1 хв</button></div>
+  <div class="chips" id="vidGo" hidden><button class="chip vrecb" id="vRec">● Записати відео</button></div>
+  <div class="chips" id="cOut"><button class="chip sel" id="cShare">Поділитися</button><a class="chip" id="cDl" download="lyrics-card.png" href="#">Завантажити</a><button class="chip" id="cClose">Закрити</button></div>
+  <p class="note" id="cNote">На iPad можна також натиснути й потримати картинку → «Додати в Фото».</p>
 </div></div>
 
 <aside id="panel" aria-label="Налаштування">
@@ -884,7 +923,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-l';
+  const BUILD = '2026-12-20-b';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -913,7 +952,7 @@
   /* ================= SETTINGS ================= */
   const DEF = { mode:'edit', bg:'cover', font:'Unbounded', size:100, shake:55, dim:25,
                 colors:'auto', c1:'#ff2e88', c2:'#00e5ff', tx:'#ffffff', upper:'off', align:'center', side:'on',
-                smart:'on', hit:'accent', wspeed:100, cover:'square',
+                smart:'on', saver:'on', hit:'accent', wspeed:100, cover:'square',
                 auto:'off', weather:'on', chorus:'on', intro:'on', credits:'on', mic:'off', ytBlur:4, titleFx:'glow' };
   let user = Object.assign({}, DEF);
   try { Object.assign(user, JSON.parse(store.get('ly_cfg') || '{}')); } catch(e){}
@@ -955,7 +994,8 @@
     G('Текст', '<h3>Як з\'являється</h3>' + chipGroup('mode', MODES) +
       '<h3>Шрифт</h3>' + chipGroup('font', FONTS.map(f=>[f,f]), true) + slider('size','Розмір тексту',60,160) +
       '<h3>Назва пісні, коли її співають</h3>' + chipGroup('titleFx', [['glow','Золоте світіння'],['under','Підкреслення'],['big','Більше'],['off','Вимк']]) +
-      '<h3>«Розумні» слова</h3>' + chipGroup('smart', [['on','Увімкнено'],['off','Вимкнено']]) +
+      '<h3>Заставка на паузі</h3>' + chipGroup('saver', [['on','Так'],['off','Ні']]) +
+      '<h3>«Розумні» слова</h3>' + chipGroup('smart', [['off','Вимкнено'],['on','Звичайна'],['max','Розширена']]) +
       '<p class="note">Червоний, вогонь, лід, серце, ніч, зірки… фарбуються, отримують ефект і підсвічують фон.</p>' +
       '<h3>Великі літери</h3>' + chipGroup('upper', [['on','Так'],['off','Ні']]) +
       '<h3>Вирівнювання</h3>' + chipGroup('align', [['center','По центру'],['left','Зліва']])) +
@@ -1104,15 +1144,32 @@
     [/^(purple|violet|neon|фіолет\p{L}*|неон\p{L}*)$/u, '#c46bff', 'glow'],
     [/^(pink|рожев\p{L}*)$/u, '#ff8ad8', 'glow']
   ];
+  // extra words for the «Розширена» level
+  const KW_EXT = [
+    [/^(kill\p{L}*|murder\p{L}*|gun\p{L}*|shot|shoot\p{L}*|bullets?|knife|blade|war|fight\p{L}*|die|died|dead|death|вбив\p{L}*|вбит\p{L}*|убі\p{L}*|куля|кулі|пістолет\p{L}*|ніж|ножем|війн\p{L}*|бій|битв\p{L}*|смерт\p{L}*|мертв\p{L}*|помр\p{L}*)$/u, '#ff3346', 'glow'],
+    [/^(diamonds?|ice[dy]|chains?|rich|gucci|prada|rolex|luxury|багат\p{L}*|діамант\p{L}*|брилі\p{L}*|ланцюг\p{L}*)$/u, '#7df9ff', 'star'],
+    [/^(sky|skies|fly|flying|heaven\p{L}*|angels?|wings?|clouds?|небо|неба|небес\p{L}*|небі|літа\p{L}*|літаю|політ\p{L}*|крил\p{L}*|янгол\p{L}*|ангел\p{L}*|хмар\p{L}*)$/u, '#bfe6ff', 'light'],
+    [/^(dreams?|dreaming|sleep\p{L}*|мрі\p{L}*|мрія|мрію|сни|снів|сон|сплю|спати)$/u, '#b9a6ff', 'star'],
+    [/^(cry\p{L}*|cried|tears?|pain\p{L}*|hurt\p{L}*|broken|сльоз\p{L}*|сльози|плач\p{L}*|біль|болю|болить|болі|розбит\p{L}*)$/u, '#7aa7ff', 'rain'],
+    [/^(party|dance\p{L}*|club|vibe\p{L}*|вечірк\p{L}*|танц\p{L}*|тусов\p{L}*|клуб\p{L}*)$/u, '#ff4fd8', 'glow'],
+    [/^(fast|speed\p{L}*|race|racing|drive|driving|cars?|engine|швидк\p{L}*|газу|мотор\p{L}*|машин\p{L}*|тачк\p{L}*)$/u, '#ffd000', 'glow'],
+    [/^(crazy|insane|wild|mad|psycho|божевіл\p{L}*|дик\p{L}*|шален\p{L}*)$/u, '#c46bff', 'glow'],
+    [/^(god|lord|jesus|devil|satan|demons?|бог|бога|богу|боже|господ\p{L}*|диявол\p{L}*|чорт\p{L}*|демон\p{L}*)$/u, '#ffcf5a', 'light'],
+    [/^(forever|never|always|назавжди|ніколи|завжди|вічн\p{L}*)$/u, '#ffffff', 'light'],
+    [/^(tv|phone\p{L}*|screen\p{L}*|radio|телевізор\p{L}*|телефон\p{L}*|екран\p{L}*|радіо)$/u, '#a6ffcb', 'glow'],
+    [/^(home|mama|mom|mother|мама|мамо|мами|дім|дому|додому|рідн\p{L}*)$/u, '#ffb38a', 'heart'],
+    [/^(alone|lonely|lost|empty|самот\p{L}*|один|одна|сам|сама|порожн\p{L}*|загубл\p{L}*)$/u, '#9a86ff', 'dark']
+  ];
   function kwInfo(word){
     const w = word.toLowerCase().replace(/[^\p{L}']/gu, '');
     if (w.length < 2) return null;
     for (const [re, col, fx] of KW) if (re.test(w)) return [col, fx];
+    if (cfg.smart === 'max') for (const [re, col, fx] of KW_EXT) if (re.test(w)) return [col, fx];
     return null;
   }
   function markKw(el, word, isT){
     if (isT && cfg.titleFx !== 'off'){ el.classList.add('tw', 'tw-' + cfg.titleFx); el.dataset.kc = '#ffd35a'; }
-    if (cfg.smart !== 'on') return null;
+    if (cfg.smart === 'off') return null;
     const k = kwInfo(word);
     if (k){ el.classList.add('kw', 'fx-' + k[1]); el.style.setProperty('--kc', k[0]); el.dataset.kc = k[0]; el.dataset.fx = k[1]; }
     return k;
@@ -1122,13 +1179,17 @@
   const STOPW = new Set(['the','and','you','for','are','its','was','with','that','this','but','not','мій','моя','моє','мої','твій','твоя','так','але','мене','тебе','мені','тобі','що','він','вона','вони','ми','ви','як','там','тут','все','всі','без','для','про']);
   function setTitleWords(name){
     const base = (name || '').replace(/\(.*?\)|\[.*?\]|\s-\s.*$|feat\..*$|ft\..*$/gi, ' ');
-    titleSet = new Set(base.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w => w.length >= 3 && !STOPW.has(w)));
+    const all = base.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+    // short titles ("TV", "Ой") keep their short words, longer titles skip filler
+    const minL = all.length <= 2 ? 2 : 3;
+    titleSet = new Set(all.filter(w => w.length >= minL && (all.length <= 2 || !STOPW.has(w))));
   }
   function isTitleWord(word){
     if (!titleSet.size) return false;
     const w = word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
-    if (w.length < 3) return false;
+    if (w.length < 2) return false;
     if (titleSet.has(w)) return true;
+    if (w.length < 3) return false;
     for (const t of titleSet) if (t.length >= 5 && w.length >= 5 && (w.startsWith(t.slice(0, -1)) || t.startsWith(w.slice(0, -1)))) return true;
     return false;
   }
@@ -1910,7 +1971,7 @@
   function ytNudge(){
     clearTimeout(ytNudge.t);
     ytNudge.t = setTimeout(() => {
-      try { const s = yt.player && yt.player.getPlayerState(); if (cfg.bg === 'yt' && yt.vid && s !== 1 && s !== 3) $('ytTap').hidden = false; } catch(e){}
+      try { const s = yt.player && yt.player.getPlayerState(); if (cfg.bg === 'yt' && yt.vid && s !== 1 && s !== 3){ yt.player.mute(); yt.player.playVideo(); } } catch(e){}
     }, 3500);
   }
   function ytError(){
@@ -2128,11 +2189,11 @@
   function stepCard(dir){
     let j = cardIdx + dir;
     while (lines[j] && lines[j].gap) j += dir;
-    if (lines[j]){ cardIdx = j; drawCard(); }
+    if (lines[j]){ cardIdx = j; if (vs.mode === 'video') vidPrep(); else drawCard(); }
   }
   function openCard(){
     cardIdx = activeIdx >= 0 && lines[activeIdx] && !lines[activeIdx].gap ? activeIdx : lines.findIndex(l => !l.gap);
-    $('cardM').hidden = false; drawCard();
+    $('cardM').hidden = false; cardTab(vs.mode || 'card');
   }
   async function drawCard(noImg){
     const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -2166,7 +2227,7 @@
       const rw = x.measureText(r.join(' ')).width;
       let cx = cfg.align === 'left' ? 90 : (W - rw) / 2;
       for (const wd of r){
-        const k = cfg.smart === 'on' ? kwInfo(wd) : null;
+        const k = cfg.smart !== 'off' ? kwInfo(wd) : null;
         x.fillStyle = k ? k[0] : cfg.tx; x.shadowColor = k ? k[0] : 'rgba(0,0,0,.5)'; x.shadowBlur = k ? 36 : 18;
         x.fillText(wd, cx, y); cx += x.measureText(wd).width + spc;
       }
@@ -2189,14 +2250,256 @@
   }
   $('btnCard').onclick = openCard;
   $('cPrev').onclick = () => stepCard(-1); $('cNext').onclick = () => stepCard(1);
-  $('cClose').onclick = () => $('cardM').hidden = true;
+  $('cClose').onclick = () => { $('cardM').hidden = true; vidStop(); };
   $('cShare').onclick = async () => {
     try {
+      if (vs.mode === 'video'){
+        if (!vs.blob){ toast('Спершу натисни «Записати відео»'); return; }
+        const vf = new File([vs.blob], 'spotify-neo.' + vs.ext, { type:vs.blob.type || 'video/mp4' });
+        if (navigator.canShare && navigator.canShare({ files:[vf] })) await navigator.share({ files:[vf] });
+        else toast('Поділитися звідси не вийде: натисни «Завантажити»');
+        return;
+      }
       const f = new File([cardBlob], 'lyrics-card.png', { type:'image/png' });
       if (navigator.canShare && navigator.canShare({ files:[f] })) await navigator.share({ files:[f] });
       else toast('Поділитися звідси не вийде: натисни «Завантажити» або потримай картинку');
     } catch(e){}
   };
+
+  /* ================= VIDEO STUDIO (TikTok / Reels / Stories) ================= */
+  const vs = { mode:'card', len:'15', raf:0, rec:null, blob:null, url:null, ext:'mp4', clip:null, t0:0, recording:false };
+  const VW = 720, VH = 1280;
+  const ease = { out:t => 1 - Math.pow(1 - t, 3), expo:t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), back:t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  function cardTab(m){
+    vs.mode = m;
+    $('tCard').classList.toggle('sel', m === 'card'); $('tVid').classList.toggle('sel', m === 'video');
+    const v = m === 'video';
+    $('cardImg').hidden = v; $('vidLen').hidden = !v; $('vidGo').hidden = !v;
+    $('cNote').textContent = v ? 'Відео без звуку: Spotify не дає записувати музику. У TikTok чи Instagram додай цю пісню з їхньої бібліотеки з того ж моменту, і слова збіжуться.'
+                               : 'На iPad можна також натиснути й потримати картинку → «Додати в Фото».';
+    if (v) vidPrep(); else { vidStop(); $('vidCv').hidden = $('vidOut').hidden = true; $('cDl').download = 'lyrics-card.png'; drawCard(); }
+  }
+  $('tCard').onclick = () => cardTab('card'); $('tVid').onclick = () => cardTab('video');
+  $('vidLen').onclick = e => { const b = e.target.closest('[data-vl]'); if (!b || vs.recording) return; vs.len = b.dataset.vl;
+    $('vidLen').querySelectorAll('[data-vl]').forEach(x => x.classList.toggle('sel', x === b)); vidPrep(); };
+
+  const lineStart = i => synced ? lines[i].t : i * (st.dur / Math.max(1, lines.length));
+  const lineEnd = i => { let j = i + 1; return lines[j] ? lineStart(j) : lineStart(i) + 4000; };
+  function resolveColor(v){ const d = document.createElement('i'); d.style.color = v; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }
+  function vidFont(fs){ return `800 ${fs}px "${cfg.font}", -apple-system, "Segoe UI", sans-serif`; }
+
+  async function vidPrep(){
+    if (vs.recording) return;
+    vidStop(true);
+    if (vs.url){ URL.revokeObjectURL(vs.url); vs.url = null; } vs.blob = null;
+    $('vidOut').hidden = true; $('vidCv').hidden = false; $('cDl').removeAttribute('href');
+    const si = Math.max(0, cardIdx);
+    if (!lines[si]){ toast('Для відео потрібен текст пісні'); return; }
+    const t0 = lineStart(si) - 350;
+    let len = vs.len === 'line' ? lineEnd(si) - t0 + 700 : +vs.len * 1000;
+    if (st.dur > 1000) len = Math.min(len, st.dur - Math.max(0, t0));
+    len = Math.max(2500, len);
+    const tf = cfg.titleFx !== 'off';
+    const cv = $('vidCv'), x = cv.getContext('2d');
+    try { await document.fonts.load(`800 60px "${cfg.font}"`); } catch(e){}
+    // lines inside the clip, with word timings and layout
+    const L = [];
+    for (let i = si; i < lines.length; i++){
+      const st0 = lineStart(i); if (st0 > t0 + len) break;
+      const ln = lines[i]; if (ln.gap) continue;
+      if (!ln.wts) prepWords(ln);
+      const { ts } = wordTimes(ln, st0, lineEnd(i));
+      const flags = tf ? titleFlags(ln.words) : ln.words.map(() => false);
+      const words = ln.words.map((w, k) => {
+        const txt = cfg.upper === 'on' ? w.toUpperCase() : w;
+        const kw = cfg.smart !== 'off' ? kwInfo(w) : null;
+        let seed = 0; for (const ch of w + k) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+        const rnd = n => (((seed = (seed * 1103515245 + 12345) | 0) >>> 8) % 1000) / 1000 * n;
+        return { txt, t:ts[k], kw, tw:flags[k], dx:rnd(260) - 130, dy:rnd(200) - 100, r:rnd(40) - 20 };
+      });
+      // fit: up to 4 rows
+      const maxW = VW - 110; let fs = 84, rows;
+      for (; fs >= 34; fs -= 3){
+        x.font = vidFont(fs); const spc = x.measureText(' ').width; rows = []; let row = [], w = 0;
+        for (const wd of words){ wd.w = x.measureText(wd.txt).width; if (row.length && w + spc + wd.w > maxW){ rows.push(row); row = [wd]; w = wd.w; } else { w += (row.length ? spc : 0) + wd.w; row.push(wd); } }
+        if (row.length) rows.push(row);
+        if (rows.length <= 4 && words.every(wd => wd.w <= maxW)) break;
+      }
+      x.font = vidFont(fs); const spc = x.measureText(' ').width, lh = fs * 1.18;
+      let y = VH * .46 - rows.length * lh / 2;
+      rows.forEach(r => { const rw = r.reduce((a, wd) => a + wd.w, 0) + spc * (r.length - 1);
+        let cx = cfg.align === 'left' ? 60 : (VW - rw) / 2;
+        r.forEach(wd => { wd.x = cx; wd.y = y; cx += wd.w + spc;
+          if (cfg.mode === 'type'){ let acc = 0; wd.cx = [...wd.txt].map(ch => { const o = acc; acc += x.measureText(ch).width; return [ch, o]; }); } });
+        y += lh; });
+      L.push({ start:st0, end:lineEnd(i), words, fs });
+    }
+    // background: blurred cover (cheap blur by tiny resize), drawn oversized so it can drift
+    const bg = document.createElement('canvas'); bg.width = VW + 260; bg.height = VH + 260;
+    const bx = bg.getContext('2d'), cs = cols();
+    const g = bx.createLinearGradient(0, 0, bg.width, bg.height); g.addColorStop(0, resolveColor(cs[0] || '#333')); g.addColorStop(1, resolveColor(cs[1] || '#111'));
+    bx.fillStyle = g; bx.fillRect(0, 0, bg.width, bg.height);
+    const img = await loadImg(coverUrl);
+    let coverOk = false;
+    if (img){ try { const sm = document.createElement('canvas'); sm.width = sm.height = 16; sm.getContext('2d').drawImage(img, 0, 0, 16, 16);
+      bx.imageSmoothingQuality = 'high'; bx.globalAlpha = .95; bx.drawImage(sm, -120, -120, bg.width + 240, bg.height + 240); bx.globalAlpha = 1; coverOk = true; } catch(e){} }
+    bx.fillStyle = 'rgba(0,0,0,.38)'; bx.fillRect(0, 0, bg.width, bg.height);
+    const vg = bx.createRadialGradient(bg.width / 2, bg.height / 2, bg.height * .25, bg.width / 2, bg.height / 2, bg.height * .7);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); bx.fillStyle = vg; bx.fillRect(0, 0, bg.width, bg.height);
+    const dust = Array.from({ length:46 }, (_, i) => ({ x:Math.random() * VW, y:Math.random() * VH, r:1 + Math.random() * 2.6, v:12 + Math.random() * 30, a:.15 + Math.random() * .4, p:Math.random() * 6 }));
+    vs.clip = { t0, len, L, bg, img:coverOk ? img : null, dust, ac:resolveColor('var(--ac)'), tx:resolveColor(cfg.tx), c1:resolveColor(cs[0] || '#888'), c2:resolveColor(cs[2] || cs[1] || '#888'),
+                name:curTrack ? curTrack.name : '', art:artistsOf(curTrack) };
+    vs.start = performance.now();
+    const loop = now => { if ($('cardM').hidden || vs.mode !== 'video'){ vs.raf = 0; return; }
+      const c = vs.clip; let tm = now - vs.start;
+      if (vs.recording){ if (tm >= c.len + 250){ vidRecStop(); } $('vidRecBar').style.width = Math.min(100, tm / c.len * 100) + '%';
+        $('vidRecT').textContent = 'Записую… ' + Math.max(0, Math.ceil((c.len - tm) / 1000)) + ' с'; }
+      else tm = tm % (c.len + 1200);
+      vidDraw(x, Math.min(tm, c.len)); vs.raf = requestAnimationFrame(loop); };
+    vs.raf = requestAnimationFrame(loop);
+  }
+  function vidStop(keepClip){ if (vs.raf) cancelAnimationFrame(vs.raf); vs.raf = 0; if (vs.recording && vs.rec){ vs.recording = false; try { vs.rec.stop(); } catch(e){} } if (!keepClip) vs.clip = null; }
+
+  function vidDraw(x, tm){
+    const c = vs.clip; if (!c) return;
+    const T = c.t0 + tm, sec = tm / 1000;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = 'source-over';
+    // living background
+    const z = 1.04 + .04 * Math.sin(sec * .35), ox = -130 + Math.sin(sec * .23) * 60, oy = -130 + Math.cos(sec * .19) * 60;
+    x.save(); x.translate(VW / 2, VH / 2); x.scale(z, z); x.rotate(Math.sin(sec * .12) * .03); x.translate(-VW / 2, -VH / 2);
+    x.drawImage(c.bg, ox, oy); x.restore();
+    x.globalCompositeOperation = 'screen';
+    [[c.c1, .3, .21, .17], [c.c2, .72, .13, .29]].forEach(([col, bx0, f1, f2], k) => {
+      const cx = VW * bx0 + Math.sin(sec * f1 + k) * 160, cy = VH * (.35 + k * .3) + Math.cos(sec * f2 + k) * 220;
+      const gr = x.createRadialGradient(cx, cy, 0, cx, cy, 520); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalAlpha = .22; x.fillStyle = gr; x.fillRect(0, 0, VW, VH); });
+    x.globalAlpha = 1;
+    c.dust.forEach(d => { const y = (d.y - sec * d.v) % VH, yy = y < 0 ? y + VH : y;
+      x.globalAlpha = d.a * (.6 + .4 * Math.sin(sec * 2 + d.p)); x.fillStyle = '#fff'; x.beginPath(); x.arc(d.x + Math.sin(sec + d.p) * 10, yy, d.r, 0, 6.283); x.fill(); });
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    // which line
+    let li = -1; for (let i = 0; i < c.L.length; i++) if (c.L[i].start <= T + 120) li = i;
+    if (li < 0) li = 0;
+    const cur = c.L[li], prev = c.L[li - 1];
+    if (prev && T - cur.start < 380) vidLine(x, prev, T, clamp01((T - cur.start) / 380));
+    if (cur) vidLine(x, cur, T, 0, T - cur.start);
+    // footer: cover + title + clip progress
+    const fy = VH - 210;
+    x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24;
+    if (c.img){ x.save(); x.beginPath(); x.roundRect ? x.roundRect(54, fy, 112, 112, 18) : x.rect(54, fy, 112, 112); x.clip(); x.drawImage(c.img, 54, fy, 112, 112); x.restore(); }
+    x.shadowBlur = 0; const tx0 = c.img ? 190 : 54;
+    x.fillStyle = '#fff'; x.textBaseline = 'top'; x.font = '700 34px -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText(c.name, tx0, fy + 18, VW - tx0 - 54);
+    x.globalAlpha = .72; x.font = '500 27px -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText(c.art, tx0, fy + 66, VW - tx0 - 54); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(54, fy + 140, VW - 108, 5);
+    x.fillStyle = c.ac; x.fillRect(54, fy + 140, (VW - 108) * clamp01(tm / c.len), 5);
+    x.globalAlpha = .5; x.fillStyle = '#fff'; x.font = '700 22px -apple-system, "Segoe UI", Roboto, sans-serif'; x.textAlign = 'right';
+    x.fillText('Spotify Neo', VW - 40, 56); x.textAlign = 'left'; x.globalAlpha = 1;
+    // fade in / out
+    const fade = Math.max(clamp01(1 - tm / 450), clamp01((tm - c.len + 400) / 400));
+    if (fade > 0){ x.globalAlpha = fade; x.fillStyle = '#000'; x.fillRect(0, 0, VW, VH); x.globalAlpha = 1; }
+  }
+
+  function vidLine(x, ln, T, out, since){
+    const mode = ['edit','soft','type','kin','kara'].includes(cfg.mode) ? cfg.mode : 'soft';
+    x.save();
+    if (out){ const sc = 1 + out * .12; x.globalAlpha = 1 - out; x.translate(VW / 2, VH * .46); x.scale(sc, sc); x.translate(-VW / 2, -VH * .46); }
+    x.font = vidFont(ln.fs); x.textBaseline = 'top';
+    const lastI = ln.words.reduce((a, w, i) => w.t <= T ? i : a, -1);
+    // line entrance punch for edit
+    ln.words.forEach((w, i) => {
+      const dt = T - w.t, on = dt >= 0;
+      const col = w.tw ? '#ffd35a' : w.kw ? w.kw[0] : vs.clip.tx;
+      const glow = w.tw ? '#ffb300' : w.kw ? w.kw[0] : (mode === 'edit' && i === lastI ? vs.clip.ac : 'rgba(0,0,0,.45)');
+      const gb = (w.tw || w.kw || (mode === 'edit' && i === lastI)) ? 30 : 16;
+      let a = 1, sc = 1, dx = 0, dy = 0, rot = 0;
+      if (mode === 'edit'){ const p = clamp01(dt / 260); a = on ? clamp01(dt / 120) : 0; sc = 1.35 - .35 * ease.back(p); if (!on) return; }
+      else if (mode === 'soft'){ const p = clamp01(dt / 700); a = on ? .16 + .84 * ease.expo(p) : .16; dy = (1 - ease.out(on ? p : 0)) * ln.fs * .18; }
+      else if (mode === 'kin'){ if (!on) return; const p = clamp01(dt / 550); a = clamp01(dt / 200); dx = w.dx * (1 - ease.back(p)); dy = w.dy * (1 - ease.back(p)); rot = w.r * (1 - p) * .02 + w.r * .002; sc = .4 + .6 * ease.back(p); }
+      else if (mode === 'kara'){ a = 1; }
+      else if (mode === 'type'){ if (!on) return; }
+      x.save(); x.globalAlpha *= a;
+      const cx = w.x + w.w / 2, cy = w.y + ln.fs * .55;
+      x.translate(cx + dx, cy + dy); if (rot) x.rotate(rot); if (sc !== 1) x.scale(sc, sc); x.translate(-cx, -cy);
+      if (mode === 'kara'){
+        const nx = ln.words[i + 1], dur = Math.max(150, (nx ? nx.t : w.t + 600) - w.t), p = clamp01(dt / dur);
+        x.globalAlpha = .38; x.fillStyle = '#fff'; x.fillText(w.txt, w.x, w.y); x.globalAlpha = 1;
+        if (p > 0){ x.save(); x.beginPath(); x.rect(w.x - 4, w.y - 10, (w.w + 8) * p, ln.fs * 1.5); x.clip();
+          x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = w.tw || w.kw ? col : vs.clip.ac; x.fillText(w.txt, w.x, w.y); x.restore(); }
+      } else if (mode === 'type'){
+        const nx = ln.words[i + 1], dur = Math.max(120, Math.min(900, (nx ? nx.t : w.t + 500) - w.t)), n = w.cx.length;
+        x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col;
+        w.cx.forEach(([ch, o], k) => { const ct = k / n * dur, cdt = dt - ct; if (cdt < 0) return; const p = clamp01(cdt / 260);
+          x.globalAlpha = a * ease.out(p); x.fillText(ch, w.x + o, w.y + (1 - ease.out(p)) * ln.fs * .14); });
+        const done = Math.min(n, Math.floor(dt / dur * n) + 1);
+        if (i === lastI && Math.sin(T / 160) > -.2){ const last = w.cx[Math.min(n, done) - 1]; const cxp = w.x + (last ? last[1] + x.measureText(last[0]).width : 0);
+          x.globalAlpha = 1; x.fillStyle = vs.clip.ac; x.fillRect(cxp + 4, w.y + ln.fs * .1, Math.max(3, ln.fs * .07), ln.fs * .95); }
+      } else {
+        x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col; x.fillText(w.txt, w.x, w.y);
+      }
+      x.restore();
+    });
+    x.restore();
+  }
+
+  function pickMime(){
+    if (!window.MediaRecorder) return null;
+    for (const m of ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])
+      if (MediaRecorder.isTypeSupported(m)) return m;
+    return '';
+  }
+  $('vRec').onclick = () => {
+    if (vs.recording || !vs.clip) return;
+    const cv = $('vidCv'), mime = pickMime();
+    if (mime === null || !cv.captureStream){ toast('Цей браузер не вміє записувати відео. Спробуй Safari або Chrome'); return; }
+    let stream; try { stream = cv.captureStream(30); } catch(e){ toast('Не вийшло почати запис'); return; }
+    const chunks = [];
+    let rec; try { rec = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:8000000 } : undefined); } catch(e){ try { rec = new MediaRecorder(stream); } catch(e2){ toast('Не вийшло почати запис'); return; } }
+    vs.rec = rec; vs.ext = /webm/.test(rec.mimeType || mime) ? 'webm' : 'mp4';
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      $('vidRec').hidden = true; $('vRec').disabled = false; $('vRec').textContent = '● Записати ще раз';
+      if (!chunks.length){ toast('Запис порожній, спробуй ще раз'); return; }
+      vs.blob = new Blob(chunks, { type:rec.mimeType || mime || 'video/mp4' });
+      vs.url = URL.createObjectURL(vs.blob);
+      if (vs.raf) cancelAnimationFrame(vs.raf); vs.raf = 0;
+      const v = $('vidOut'); v.src = vs.url; v.hidden = false; $('vidCv').hidden = true; v.play().catch(()=>{});
+      $('cDl').href = vs.url; $('cDl').download = 'spotify-neo.' + vs.ext;
+      toast('Відео готове: «Поділитися» або «Завантажити»');
+    };
+    vs.recording = true; $('vRec').disabled = true; $('vidRec').hidden = false; $('vidRecBar').style.width = '0';
+    vs.start = performance.now(); rec.start(250);
+  };
+  function vidRecStop(){ if (!vs.recording) return; vs.recording = false; try { vs.rec.stop(); } catch(e){} }
+
+  /* ================= PAUSE SCREENSAVER ================= */
+  let pausedSince = 0, saverOn = false;
+  function saverShow(){
+    if (saverOn) return; saverOn = true;
+    $('svT').textContent = curTrack ? curTrack.name : ''; $('svA').textContent = artistsOf(curTrack);
+    saverTick(); const el = $('saver'); el.hidden = false;
+    el.animate([{ opacity:0 }, { opacity:1 }], { duration:1200, easing:'ease' });
+  }
+  function saverHide(){
+    if (!saverOn) return; saverOn = false; pausedSince = Date.now();
+    const el = $('saver'), a = el.animate([{ opacity:1 }, { opacity:0, transform:'scale(1.04)' }], { duration:450, easing:'cubic-bezier(.4,0,.2,1)' });
+    a.onfinish = () => { if (!saverOn) el.hidden = true; };
+  }
+  function saverTick(){
+    const d = new Date();
+    $('svClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    try { $('svDate').textContent = d.toLocaleDateString('uk-UA', { weekday:'long', day:'numeric', month:'long' }); } catch(e){}
+  }
+  $('saver').addEventListener('click', saverHide);
+  ['keydown','wheel'].forEach(ev => addEventListener(ev, () => saverOn && saverHide()));
+  setInterval(() => {
+    if (saverOn){ saverTick(); if (st.playing) saverHide(); return; }
+    if (st.playing || !curTrack){ pausedSince = 0; return; }
+    if (!pausedSince){ pausedSince = Date.now(); return; }
+    const busy = view !== 'now' || !$('cardM').hidden || !$('sheet').hidden || $('panel').classList.contains('open');
+    if (cfg.saver !== 'off' && !busy && Date.now() - pausedSince > 60000) saverShow();
+  }, 2000);
 
   /* ================= APP SHELL: tabs, pages, search, library, control ================= */
   let pstate = { shuffle:false, repeat:'off', device:{ id:'d1', name:'Цей пристрій (демо)', volume_percent:70, supports_volume:true } };
