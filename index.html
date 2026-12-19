@@ -1044,7 +1044,6 @@
     if (!j || !j.item){ setIdle(); schedule(10000); return; }
     const it = j.item;
     pstate = { shuffle:!!j.shuffle_state, repeat:j.repeat_state || 'off', device:j.device || null };
-    if ($('lib').classList.contains('open')) refreshCtl();
     st.progress = j.progress_ms; st.at = (t0 + t1) / 2; st.playing = j.is_playing; st.dur = it.duration_ms;
     document.body.classList.toggle('paused', !j.is_playing);
     if (it.id !== st.id){ st.id = it.id; onTrack(it); }
