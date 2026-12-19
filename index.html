@@ -368,6 +368,11 @@
   #cover { position:relative; }
   body.trk #cover { transform:none !important; opacity:1 !important; filter:none !important; }
   /* idle helper */
+  #devPill { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 14px); transform:translateX(-50%); z-index:12; background:var(--ui); color:#000;
+    border:0; border-radius:999px; padding:13px 22px; font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none;
+    box-shadow:0 10px 34px rgba(0,0,0,.5); white-space:nowrap; animation:pillIn .6s cubic-bezier(.16,1,.3,1); }
+  #devPill[hidden] { display:none; }
+  @keyframes pillIn { from { opacity:0; transform:translate(-50%,-24px) scale(.9); } }
   #msg .idle { display:flex; flex-direction:column; align-items:center; gap:14px; }
   #msg .idle small { font-size:.62em; opacity:.8; max-width:22em; }
   #msg .idlebtn { background:var(--ui); color:#000; border:0; border-radius:999px; padding:14px 24px; font:700 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; opacity:1; }
@@ -845,6 +850,7 @@
     <button class="ib" id="mNext" aria-label="Наступний трек"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
 </section>
 <div id="gest"></div>
+<button id="devPill" hidden></button>
 <div id="sheetBg" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" hidden></div>
 
@@ -878,7 +884,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-19-i';
+  const BUILD = '2026-12-19-j';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -1284,6 +1290,7 @@
     if (!j || !j.item){ setIdle(); schedule(10000); return; }
     const it = j.item;
     pstate = { shuffle:!!j.shuffle_state, repeat:j.repeat_state || 'off', device:j.device || null };
+    if (j.device) hidePill();
     st.progress = j.progress_ms; st.at = (t0 + t1) / 2; st.playing = j.is_playing; st.dur = it.duration_ms;
     document.body.classList.toggle('paused', !j.is_playing);
     if (it.id !== st.id){ st.id = it.id; onTrack(it); }
@@ -1291,7 +1298,7 @@
     schedule(j.is_playing ? Math.min(4000, Math.max(700, left + 400)) : 8000);
   }
 
-  function setIdle(){ st.playing = false; document.body.classList.add('paused'); if (!curTrack) idleHelp(); }
+  function setIdle(){ st.playing = false; document.body.classList.add('paused'); if (!DEMO && typeof pstate !== 'undefined') pstate.device = null; idleHelp(); }
 
   /* ================= TRACK CHANGE ================= */
   function onTrack(it){
@@ -1956,13 +1963,13 @@
 
   /* ================= SPOTIFY CONTROL ================= */
   let demoCtl = null;
-  async function sp(method, path, body){
+  async function sp(method, path, body, quiet){
     let token; try { token = await getToken(); } catch(e){ toast('Спершу увійди через Spotify'); return null; }
     try {
       const opt = { method, headers:{ Authorization:'Bearer ' + token } };
       if (body){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
       const r = await fetch('https://api.spotify.com/v1' + path, opt);
-      if (r.status === 404){ if (!sp.quiet) toast(IS_DESK ? 'Немає активного пристрою: натисни «Грати тут»' : 'Немає активного пристрою: відкрий Spotify на телефоні чи ПК'); idleHelp(true); }
+      if (r.status === 404 && !quiet && path.startsWith('/me/player') && method !== 'GET') recover(method, path, body);
       else if (r.status === 403) toast('Spotify не дозволив: натисни «Вийти» й увійди знову (потрібен новий дозвіл)');
       else if (r.status === 401) store.del('sp_access');
       if (path.startsWith('/me/player')) schedule(400);
@@ -1974,7 +1981,7 @@
     st.progress = curPos(); st.at = now; st.playing = !st.playing;
     document.body.classList.toggle('paused', !st.playing);
     if (DEMO) return;
-    if (st.playing && !curTrack){ startSomewhere(); return; }
+    if (st.playing && (!curTrack || !pstate.device)){ startSomewhere(); return; }
     sp('PUT', st.playing ? '/me/player/play' : '/me/player/pause');
   }
 
@@ -2019,10 +2026,41 @@
     d = d || await bestDevice(true);
     if (!d){ toast(IS_DESK ? 'Не бачу жодного Spotify. Відкрий його або натисни «Увійти знову»' : 'Відкрий Spotify на телефоні чи ПК'); st.playing = false; document.body.classList.add('paused'); return; }
     const r = await sp('PUT', '/me/player', { device_ids:[d.id], play:true });
-    if (r && (r.ok || r.status === 202)){ toast('Грає на «' + d.name + '»'); store.set('ly_dev', d.id); schedule(900); }
+    if (r && (r.ok || r.status === 202)){ toast('Грає на «' + d.name + '»'); store.set('ly_dev', d.id); hidePill(); schedule(900); }
+    else if (IS_DESK && d.id !== web.id && !web.failed){ const id = await initWeb(); if (id) return startSomewhere({ id, name:'Spotify Neo (тут)' }); }
   }
+  // a control hit «no active device»: wake the best device (or this PC) and repeat the action there
+  async function recover(method, path, body){
+    if (recover.busy) return; recover.busy = true;
+    try {
+      const d = await bestDevice(true);
+      if (!d){ idleHelp(true); return; }
+      const wantPlay = !/\/pause/.test(path);
+      const r = await sp('PUT', '/me/player', { device_ids:[d.id], play:wantPlay }, true);
+      if (r && (r.ok || r.status === 202)){
+        store.set('ly_dev', d.id); hidePill();
+        if (/\/(next|previous)|\/seek|\/shuffle|\/repeat|\/volume/.test(path)){ await new Promise(z => setTimeout(z, 700)); await sp(method, path, body, true); }
+        toast('Грає на «' + d.name + '»'); schedule(900);
+      } else idleHelp(true);
+    } finally { recover.busy = false; }
+  }
+  function showPill(label, fn){
+    const b = $('devPill'); b.textContent = label; b.hidden = false; b.disabled = false;
+    b.onclick = async () => { b.disabled = true; b.textContent = 'Запускаю…'; try { web.player && web.player.activateElement && await web.player.activateElement(); } catch(e){} await fn(); b.disabled = false; };
+  }
+  function hidePill(){ const b = $('devPill'); if (b) b.hidden = true; }
   async function idleHelp(force){
-    if (DEMO || curTrack) return;
+    if (DEMO) return;
+    if (curTrack){
+      if (!force && Date.now() - (idleHelp.at || 0) < 15000) return;
+      idleHelp.at = Date.now();
+      const d = await bestDevice(false);
+      if (d) showPill('▶ Грати на «' + d.name + '»', () => startSomewhere(d));
+      else if (IS_DESK && hasStreaming()) showPill('▶ Грати тут, на цьому ПК', async () => startSomewhere(await bestDevice(true)));
+      else if (IS_DESK) showPill('Увійти знову, щоб грати тут', async () => logout());
+      else { toast('Spotify ніде не відкритий: відкрий його на телефоні чи ПК'); hidePill(); }
+      return;
+    }
     if (!force && Date.now() - (idleHelp.at || 0) < 15000) return;
     idleHelp.at = Date.now();
     const d = await bestDevice(false);
@@ -2213,17 +2251,15 @@
       demoCtl && demoCtl.play(String(u).endsWith('1') ? 1 : 0);
       return;
     }
-    sp.quiet = true;
-    let r = await sp('PUT', '/me/player/play', body);
+    let r = await sp('PUT', '/me/player/play', body, true);
     if (r && !r.ok && r.status !== 404 && body.offset && body.offset.uri && fallbackPos != null){
-      body.offset = { position:fallbackPos }; r = await sp('PUT', '/me/player/play', body);
+      body.offset = { position:fallbackPos }; r = await sp('PUT', '/me/player/play', body, true);
     }
     if (r && r.status === 404){
       const d = await bestDevice(true);
-      if (d){ r = await sp('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), body); if (r && r.ok) toast('Грає на «' + d.name + '»'); }
-      else toast(IS_DESK ? 'Не вийшло запустити плеєр тут. Відкрий Spotify або увійди знову' : 'Відкрий Spotify на телефоні чи ПК: він з\'явиться тут як пристрій');
+      if (d){ r = await sp('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), body, true); if (r && r.ok){ toast('Грає на «' + d.name + '»'); store.set('ly_dev', d.id); hidePill(); } }
+      else idleHelp(true);
     }
-    sp.quiet = false;
     if (r && r.ok) schedule(700);
   }
   // o = { t:track, ctx:{uri,byPos}|{uris}|null, idx, qpos }
