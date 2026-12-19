@@ -2,11 +2,15 @@
 <html lang="uk" data-mode="edit" data-bg="cover" data-v="now">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Lyrics">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <title>Lyrics Visualizer</title>
 <meta name="claude:search" content="Сторінка з текстом пісні під музику зі Spotify, з власними налаштуваннями вигляду. Можна вибрати стиль тексту (едіт, кінетика, друкарка, глітч, неон, класика), фон (обкладинка, градієнт, частинки, хвилі, своє фото), шрифт, кольори, розмір і тряску. Без входу працює демо-пісня. Схоже на тексти в Spotify чи Apple Music і на тікток-едіти.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +235,29 @@
   .tw-under { text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.16em; text-decoration-color:#ffd35a; }
   .tw.tw-big { font-size:1.2em; color:#ffd35a !important; }
   .tw { --ac:#ffd35a; }
+  /* ---- phone / notch fixes ---- */
+  #ctrl { top:calc(16px + env(safe-area-inset-top)) !important; right:calc(16px + env(safe-area-inset-right)) !important; }
+  #toast { top:calc(84px + env(safe-area-inset-top)) !important; }
+  #side { padding-top:calc(4vh + env(safe-area-inset-top)); padding-left:calc(3vw + env(safe-area-inset-left)); }
+  #tabbar { height:calc(62px + max(env(safe-area-inset-bottom), 8px)); padding-bottom:max(env(safe-area-inset-bottom), 8px); }
+  #nowCtl, #pages { bottom:calc(62px + max(env(safe-area-inset-bottom), 8px)); }
+  #nowCtl { padding-bottom:14px; }
+  [data-side=on] .nt { visibility:hidden; }
+  @media (orientation:portrait){
+    #side { padding-top:calc(2vh + env(safe-area-inset-top)); padding-bottom:0; }
+    #stage { margin-bottom:0; }
+    :root[data-v=now] body.ui #stage { transform:translateY(-12vh); }
+    #stage { transition:transform .45s cubic-bezier(.2,.8,.2,1); }
+    .nbtns { gap:clamp(6px,5vw,28px); }
+    #nowCtl { padding-top:28px; }
+  }
+  @media (max-width:700px){ :root[data-v=now] body.ui #ctrl { display:none; } }
+  @media (max-width:480px){
+    .nextra { gap:6px; }
+    #nDevName { max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #btnCard span { display:none; }
+    .ib.sm { padding:0 11px; }
+  }
   /* old library (unused) */
   #lib { position:fixed; left:50%; bottom:0; width:min(760px,100vw); height:min(82vh,820px); transform:translate(-50%,105%); z-index:6;
     background:rgba(16,16,20,.94); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12);
