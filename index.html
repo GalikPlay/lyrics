@@ -783,8 +783,18 @@
 
   function save(){ store.set('ly_cfg', JSON.stringify(user)); }
 
+  // tint the browser/status-bar area with a dark version of the main colour, so no odd strip shows at the top
+  function setThemeColor(col){
+    let r = 0, g = 0, b = 0, m;
+    if ((m = /^#([0-9a-f]{6})$/i.exec(col))){ const n = parseInt(m[1], 16); r = n >> 16; g = (n >> 8) & 255; b = n & 255; }
+    else if ((m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(col))){ r = +m[1]; g = +m[2]; b = +m[3]; }
+    const k = .32, hex = '#' + [r, g, b].map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
+    document.querySelectorAll('meta[name="theme-color"]').forEach(x => x.setAttribute('content', hex));
+    document.documentElement.style.background = hex;
+  }
   function applyColors(){
     const [a,b,c] = cfg.colors === 'auto' ? coverCols : [cfg.c1, cfg.c2, cfg.c1];
+    setThemeColor(a);
     root.style.setProperty('--c1', a); root.style.setProperty('--c2', b); root.style.setProperty('--c3', c);
     root.style.setProperty('--ac', cfg.colors === 'auto' ? `color-mix(in srgb, ${a} 65%, white)` : a);
   }
@@ -2326,7 +2336,22 @@
   let uiTimer;
   function pokeUI(){ document.body.classList.add('ui'); clearTimeout(uiTimer);
     uiTimer = setTimeout(()=>{ if (!$('panel').classList.contains('open') && root.dataset.v === 'now' && $('sheet').hidden) document.body.classList.remove('ui'); }, 4000); }
-  ['mousemove','touchstart','click'].forEach(e => addEventListener(e, pokeUI, {passive:true}));
+  // tap on the visual toggles the controls at once; taps on controls just keep them open
+  const onControls = t => t.closest && t.closest('#pages, #sheet, #sheetBg, #panel, #cardM, #ctrl, #setup, button, input, a, textarea, select');
+  let tapT = null, lastClick = 0;
+  addEventListener('mousemove', e => { if (!matchMedia('(pointer:coarse)').matches) pokeUI(); }, { passive:true });
+  addEventListener('click', e => {
+    if (onControls(e.target) || root.dataset.v !== 'now'){ pokeUI(); return; }
+    const now = Date.now();
+    if (now - lastClick < 330){ clearTimeout(tapT); tapT = null; lastClick = 0; return; }  // double tap = like, no toggle
+    lastClick = now;
+    clearTimeout(tapT);
+    tapT = setTimeout(() => {
+      tapT = null;
+      if (document.body.classList.contains('ui')){ clearTimeout(uiTimer); document.body.classList.remove('ui'); }
+      else pokeUI();
+    }, 300);
+  });
 
   $('btnFs').onclick = () => {
     const el = document.documentElement;
