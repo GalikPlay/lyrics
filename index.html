@@ -2287,14 +2287,16 @@
   function gestFx(sym){ const g = $('gest'); g.textContent = sym; shake(g, 'go'); }
   let gx = 0, gy = 0, gt = 0, lastTap = 0;
   const blockedG = e => root.dataset.v !== 'now' || (e.target.closest && e.target.closest('#pages, #nowCtl, #tabbar, #sheet, #sheetBg, #panel, #cardM, #ctrl, #setup, input, button, a, textarea'));
-  addEventListener('touchstart', e => { if (blockedG(e) || e.touches.length > 1) return; const t = e.touches[0]; gx = t.clientX; gy = t.clientY; gt = Date.now(); }, { passive:true });
+  let tapTT = null;
+  addEventListener('touchstart', e => { if (blockedG(e) || e.touches.length > 1){ pokeUI(); return; } const t = e.touches[0]; gx = t.clientX; gy = t.clientY; gt = Date.now(); }, { passive:true });
   addEventListener('touchend', e => {
     if (blockedG(e) || !gt) return;
     const t = e.changedTouches[0], dx = t.clientX - gx, dy = t.clientY - gy, dt = Date.now() - gt; gt = 0;
     if (Math.abs(dx) > 70 && Math.abs(dy) < 70 && dt < 700){ if (dx < 0){ nextTrack(); gestFx('⏭'); } else { prevTrack(); gestFx('⏮'); } lastTap = 0; return; }
     if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && dt < 300){
       const now = Date.now();
-      if (now - lastTap < 330){ lastTap = 0; if (!liked) toggleLike(); gestFx('❤️'); } else lastTap = now;
+      if (now - lastTap < 330){ lastTap = 0; clearTimeout(tapTT); tapTT = null; if (!liked) toggleLike(); gestFx('❤️'); }
+      else { lastTap = now; clearTimeout(tapTT); tapTT = setTimeout(() => { tapTT = null; toggleUI(); }, 300); }
     }
   }, { passive:true });
   addEventListener('dblclick', e => { if (blockedG(e) || matchMedia('(pointer:coarse)').matches) return; if (!liked) toggleLike(); gestFx('❤️'); });
@@ -2340,8 +2342,13 @@
   const onControls = t => t.closest && t.closest('#pages, #sheet, #sheetBg, #panel, #cardM, #ctrl, #setup, button, input, a, textarea, select');
   let tapT = null, lastClick = 0;
   addEventListener('mousemove', e => { if (!matchMedia('(pointer:coarse)').matches) pokeUI(); }, { passive:true });
+  function toggleUI(){
+    if (document.body.classList.contains('ui')){ clearTimeout(uiTimer); document.body.classList.remove('ui'); }
+    else pokeUI();
+  }
   addEventListener('click', e => {
     if (onControls(e.target) || root.dataset.v !== 'now'){ pokeUI(); return; }
+    if (matchMedia('(pointer:coarse)').matches) return;
     const now = Date.now();
     if (now - lastClick < 330){ clearTimeout(tapT); tapT = null; lastClick = 0; return; }  // double tap = like, no toggle
     lastClick = now;
