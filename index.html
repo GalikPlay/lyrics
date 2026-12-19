@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk" data-mode="edit" data-bg="cover">
+<html lang="uk" data-mode="edit" data-bg="cover" data-v="now">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,7 +101,137 @@
   #pLike svg { fill:none; stroke:currentColor; stroke-width:2; }
   #pLike.on svg { fill:#1ed760; stroke:#1ed760; }
   #pSeek { width:clamp(90px,20vw,260px); accent-color:#fff; margin-left:6px; height:32px; }
-  /* library */
+  /* ===== app shell ===== */
+  #ctrl { display:none; }
+  :root[data-v=now] body.ui #ctrl { display:flex; }
+  #ctrl button { width:44px; padding:0; font-size:18px; }
+  #nowCtl { position:fixed; left:0; right:0; bottom:calc(64px + env(safe-area-inset-bottom)); z-index:4; padding:40px max(16px,4vw) 6px;
+    background:linear-gradient(transparent, rgba(0,0,0,.55) 30%, rgba(0,0,0,.75)); opacity:0; pointer-events:none; transition:opacity .35s;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; color:#fff; }
+  :root[data-v=now] body.ui #nowCtl { opacity:1; pointer-events:auto; }
+  .nmeta, .nprog, .nbtns, .nextra { max-width:720px; margin-left:auto; margin-right:auto; }
+  .nmeta { display:flex; align-items:center; gap:12px; }
+  .nt { flex:1; min-width:0; }
+  .nt b { display:block; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nt span { display:block; opacity:.7; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nprog { display:flex; align-items:center; gap:10px; margin-top:6px; font-size:12px; opacity:.85; font-variant-numeric:tabular-nums; }
+  .nprog input { flex:1; accent-color:#fff; height:28px; }
+  .nbtns { display:flex; align-items:center; justify-content:center; gap:clamp(8px,4.5vw,36px); margin-top:2px; }
+  .ib { background:none; color:#fff; border:0; width:48px; height:48px; padding:0; display:inline-grid; place-items:center; border-radius:50%; position:relative; flex:none; }
+  .ib svg { width:24px; height:24px; fill:currentColor; }
+  .ib.big svg { width:34px; height:34px; }
+  .ib.play { width:64px; height:64px; background:#fff; color:#000; }
+  .ib.play svg { width:30px; height:30px; }
+  .ib.on { color:#1ed760; }
+  .ib.on::after { content:''; position:absolute; bottom:5px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#1ed760; }
+  #nRep i { position:absolute; top:11px; right:9px; font:800 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-style:normal; display:none; }
+  #nRep.one i { display:block; }
+  .nextra { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .nextra .sp { flex:1; }
+  .ib.sm { width:auto; height:40px; padding:0 12px; border-radius:999px; font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:inline-flex; gap:6px; background:rgba(255,255,255,.12); }
+  .ib.sm svg { width:18px; height:18px; }
+  .ib.sm.on::after { display:none; }
+  #pLike svg { fill:none; stroke:currentColor; stroke-width:2; }
+  #pLike.on svg { fill:#1ed760; stroke:#1ed760; }
+  #tabbar { position:fixed; left:0; right:0; bottom:0; z-index:7; display:grid; grid-template-columns:repeat(4,1fr);
+    height:calc(64px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom);
+    background:rgba(10,10,12,.9); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,.08);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; transition:transform .35s; }
+  :root[data-v=now] body:not(.ui) #tabbar { transform:translateY(100%); }
+  #tabbar button { background:none; color:rgba(255,255,255,.55); border:0; border-radius:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:3px; font-size:11px; font-weight:600; padding:0; }
+  #tabbar svg { width:24px; height:24px; fill:currentColor; }
+  #tabbar button.on { color:#fff; }
+  #pages { position:fixed; left:0; top:0; bottom:calc(64px + env(safe-area-inset-bottom)); width:100%; z-index:6; display:none; flex-direction:column;
+    background:rgba(14,14,16,.97); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; }
+  :root:not([data-v=now]) #pages { display:flex; }
+  :root:not([data-v=now]) #ctrl, :root:not([data-v=now]) #nowCtl { display:none; }
+  @media (min-width:1000px) and (orientation:landscape){
+    #pages { width:460px; border-right:1px solid rgba(255,255,255,.08); background:rgba(14,14,16,.9); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    :root:not([data-v=now]) #app { padding-left:460px; }
+    :root:not([data-v=now]) #side { display:none; }
+  }
+  #pageHead { display:flex; align-items:center; gap:8px; padding:calc(12px + env(safe-area-inset-top)) 14px 8px; min-height:64px; }
+  #pageHead h2 { font-size:24px; font-weight:800; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #pgBack { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.1); color:#fff; font-size:28px; padding:0 0 3px; line-height:1; }
+  #pgBack[hidden] { display:none; }
+  #pgBody { flex:1; overflow-y:auto; padding:0 14px 20px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  #mini { display:flex; align-items:center; gap:10px; margin:0 8px 8px; padding:8px; border-radius:12px; background:#2a2a2e; cursor:pointer; }
+  #mini .mc { width:44px; height:44px; border-radius:6px; background:#333 var(--cov) center/cover; flex:none; }
+  .mt { flex:1; min-width:0; }
+  .mt b, .mt span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mt b { font-size:14px; } .mt span { font-size:12px; opacity:.65; }
+  .sbox { position:sticky; top:0; z-index:2; background:#0e0e10; padding:2px 0 8px; }
+  .sbox input { width:100%; padding:14px; border-radius:12px; border:0; background:#fff; color:#111; font-size:16px; font-weight:600; }
+  .fchips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; }
+  .fchip { flex:none; background:#2a2a2e; color:#fff; border-radius:999px; padding:8px 14px; font-size:14px; font-weight:600; min-height:38px; }
+  .fchip.on { background:#1ed760; color:#000; }
+  .sec { font-size:20px; font-weight:800; margin:20px 2px 10px; }
+  .topr { display:flex; gap:14px; align-items:center; background:#1f1f22; border-radius:14px; padding:14px; position:relative; cursor:pointer; min-height:124px; }
+  .topr .c { width:96px; height:96px; border-radius:8px; background:#333 center/cover; flex:none; }
+  .topr.round .c { border-radius:50%; }
+  .topr .x { flex:1; min-width:0; padding-right:56px; }
+  .topr b { font-size:24px; display:block; overflow:hidden; text-overflow:ellipsis; }
+  .topr span { opacity:.65; font-size:14px; }
+  .topr .pbtn { position:absolute; right:14px; bottom:14px; }
+  .pbtn { width:52px; height:52px; border-radius:50%; background:#1ed760; color:#000; display:grid; place-items:center; padding:0; border:0; flex:none; }
+  .pbtn svg { width:24px; height:24px; fill:#000; }
+  .tr { display:flex; align-items:center; gap:12px; padding:6px 2px; border-radius:10px; cursor:pointer; min-height:60px; }
+  .tr:active { background:rgba(255,255,255,.06); }
+  .tr .n { width:24px; text-align:center; opacity:.6; font-size:14px; flex:none; font-variant-numeric:tabular-nums; }
+  .tr .c { width:48px; height:48px; border-radius:6px; background:#333 center/cover; flex:none; }
+  .tr .x { flex:1; min-width:0; }
+  .tr .x b { display:block; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tr .x span { display:block; font-size:13px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tr.now .x b { color:#1ed760; }
+  .more { background:none; color:#fff; opacity:.75; width:44px; height:44px; padding:0; font-size:22px; border-radius:50%; flex:none; letter-spacing:1px; }
+  .hrow { display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
+  .tile { flex:none; width:140px; scroll-snap-align:start; cursor:pointer; background:none; border:0; color:#fff; text-align:left; padding:0; border-radius:0; font:inherit; }
+  .tile .c { width:140px; height:140px; border-radius:8px; background:#333 center/cover; margin-bottom:8px; }
+  .tile.round .c { border-radius:50%; }
+  .tile b { display:block; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile span { display:block; font-size:12px; opacity:.6; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:16px 12px; }
+  .grid .tile { width:auto; }
+  .grid .tile .c { width:100%; height:auto; aspect-ratio:1; }
+  .liked .c { background:linear-gradient(135deg,#4a1cf0,#9ad3e8); display:grid; place-items:center; }
+  .liked .c svg { width:40%; height:40%; fill:#fff; }
+  .rec { display:flex; align-items:center; gap:10px; padding:10px 2px; cursor:pointer; font-size:15px; border-radius:10px; min-height:48px; }
+  .rec span { flex:1; }
+  .rec .more { font-size:18px; }
+  .chead { display:flex; flex-direction:column; align-items:center; text-align:center; padding:4px 0 8px; }
+  .chead .c { width:min(56vw,220px); aspect-ratio:1; border-radius:10px; background:#333 center/cover; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+  .chead.round .c { border-radius:50%; }
+  .chead b { font-size:24px; margin-top:14px; }
+  .chead span { opacity:.65; font-size:14px; margin-top:4px; }
+  .cbtns { display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0 6px; }
+  .sbtn { background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:10px 16px; font-weight:700; font-size:14px; min-height:44px; }
+  .loadmore { display:block; margin:14px auto; background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:700; }
+  .seg { display:flex; gap:8px; padding:0 0 12px; }
+  .lempty { padding:30px 14px; text-align:center; opacity:.6; font-size:15px; }
+  #sheetBg { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.55); }
+  #sheet { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:min(560px,100vw); z-index:9; background:#232326; color:#fff;
+    border-radius:18px 18px 0 0; padding:8px 10px calc(16px + env(safe-area-inset-bottom)); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; max-height:82vh; overflow-y:auto;
+    animation:shUp .28s cubic-bezier(.2,.8,.2,1); }
+  @keyframes shUp { from { transform:translate(-50%,100%); } }
+  #sheet[hidden], #sheetBg[hidden] { display:none; }
+  .shh { display:flex; gap:12px; align-items:center; padding:10px 8px 12px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:6px; }
+  .shh .c { width:52px; height:52px; border-radius:6px; background:#333 center/cover; flex:none; }
+  .shh b { display:block; font-size:16px; } .shh span { font-size:13px; opacity:.6; }
+  .shi { display:flex; align-items:center; gap:14px; width:100%; background:none; color:#fff; border:0; border-radius:10px; padding:12px 10px; font-size:16px;
+    font-weight:500; text-align:left; min-height:50px; }
+  .shi:active { background:rgba(255,255,255,.07); }
+  .shi.on { color:#1ed760; }
+  .shl { font-size:13px; opacity:.55; padding:12px 10px 4px; font-weight:700; }
+  .shrow { display:flex; align-items:center; gap:12px; padding:8px 10px; }
+  .shrow input { flex:1; accent-color:#1ed760; height:32px; }
+  .shchips { display:flex; flex-wrap:wrap; gap:8px; padding:4px 10px 8px; }
+  /* title words in lyrics */
+  .tw.tw-glow { color:#ffd35a !important; text-shadow:0 0 .3em #ffb300, 0 0 .9em rgba(255,179,0,.6) !important; }
+  .tw-under { text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.16em; text-decoration-color:#ffd35a; }
+  .tw.tw-big { font-size:1.2em; color:#ffd35a !important; }
+  .tw { --ac:#ffd35a; }
+  /* old library (unused) */
   #lib { position:fixed; left:50%; bottom:0; width:min(760px,100vw); height:min(82vh,820px); transform:translate(-50%,105%); z-index:6;
     background:rgba(16,16,20,.94); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12);
     border-radius:24px 24px 0 0; transition:transform .38s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; color:#fff;
@@ -399,6 +529,13 @@
   input[type=range] { width:100%; accent-color:#fff; height:32px; }
   input[type=color] { width:52px; height:40px; border:0; border-radius:10px; background:none; padding:0; }
   .val { font-size:14px; opacity:.7; font-variant-numeric:tabular-nums; }
+  .grp { border-top:1px solid rgba(255,255,255,.1); padding:4px 0; }
+  .grp summary { list-style:none; cursor:pointer; font-size:17px; font-weight:700; padding:14px 2px; display:flex; justify-content:space-between; align-items:center; }
+  .grp summary::-webkit-details-marker { display:none; }
+  .grp summary::after { content:'›'; font-size:22px; opacity:.5; transition:transform .2s; }
+  .grp[open] summary::after { transform:rotate(90deg); }
+  .grp > *:last-child { margin-bottom:12px; }
+  #panel h3:first-of-type { margin-top:4px; }
   #panel .note { font-size:13px; opacity:.55; margin-top:6px; line-height:1.4; }
 
   /* ---------- setup ---------- */
@@ -459,39 +596,44 @@
 </div>
 
 <div id="ctrl">
-  <button id="btnSet">⚙ Стиль</button>
-  <button id="btnCard">Картка для сторіз</button>
-  <button id="btnEarly" title="Текст раніше">−0.5с</button>
-  <button id="btnLate" title="Текст пізніше">+0.5с</button>
-  <button id="btnFs">⛶ Повний екран</button>
-  <button id="btnOut">Вийти</button>
+  <button id="btnFs" aria-label="Повний екран">⛶</button>
 </div>
+<div hidden><button id="btnEarly"></button><button id="btnLate"></button></div>
 
-<div id="player">
-  <button id="pPrev" aria-label="Попередній трек"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-  <button id="pPlay" aria-label="Пауза або відтворення"><svg viewBox="0 0 24 24"><path id="pIco" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-  <button id="pNext" aria-label="Наступний трек"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-  <button id="pLike" aria-label="Зберегти в бібліотеку"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z"/></svg></button>
-  <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Перемотка">
-  <button id="pLib" aria-label="Медіатека: пошук, плейлисти, черга"><svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 6h12v2H3zm0 6h8v2H3zm14-3V5h4v2h-2v9.5A2.5 2.5 0 1 1 17 14z"/></svg></button>
-</div>
-<div id="gest"></div>
-
-<aside id="lib" aria-label="Медіатека">
-  <header><h2>Медіатека</h2><button class="x" id="lClose" aria-label="Закрити">✕</button></header>
-  <div class="lctl">
-    <button class="chip" id="cShuf">Перемішати: вимк</button>
-    <button class="chip" id="cRep">Повтор: вимк</button>
-    <button class="chip" id="cDev">Пристрій…</button>
-    <button class="chip" id="cSleep">Таймер сну</button>
-    <label>Гучність<input type="range" id="cVol" min="0" max="100" value="50" aria-label="Гучність"></label>
+<div id="nowCtl">
+  <div class="nmeta"><div class="nt"><b id="nTitle">—</b><span id="nArtist"></span></div>
+    <button class="ib" id="pLike" aria-label="Зберегти в улюблені"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z"/></svg></button></div>
+  <div class="nprog"><span id="nCur">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Перемотка"><span id="nDur">0:00</span></div>
+  <div class="nbtns">
+    <button class="ib" id="nShuf" aria-label="Перемішати"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3 3.5-1.3-1.6L13.4 6H17V3zM3 6h4.6l9.8 12H17v-3l4 4-4 4v-3h-1.4L5.8 8H3V6zm0 12h3.6l2.4-2.8 1.3 1.6L7.4 20H3v-2z"/></svg></button>
+    <button class="ib big" id="pPrev" aria-label="Попередній трек"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="ib play" id="pPlay" aria-label="Пауза або відтворення"><svg viewBox="0 0 24 24"><path id="pIco" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button class="ib big" id="pNext" aria-label="Наступний трек"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button class="ib" id="nRep" aria-label="Повтор"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><i>1</i></button>
   </div>
-  <div class="lsub" id="devList" hidden></div>
-  <div class="lsub" id="sleepList" hidden></div>
-  <div class="ltabs" id="ltabs"></div>
-  <input id="lq" type="search" placeholder="Пісня, виконавець, альбом, плейлист" autocomplete="off" enterkeyhint="search">
-  <div id="lBody"></div>
-</aside>
+  <div class="nextra">
+    <button class="ib sm" id="nDev" aria-label="Пристрій, гучність, таймер сну"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg><span id="nDevName">Пристрій</span></button>
+    <span class="sp"></span>
+    <button class="ib sm" id="btnCard" aria-label="Картка для сторіз"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v10l4-4 3 3 3-3 4 4V5H5zm10 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg><span>Картка</span></button>
+    <button class="ib sm" id="btnSet" aria-label="Стиль візуалу"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 9.8C22 6 17.5 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Стиль</span></button>
+  </div>
+</div>
+<nav id="tabbar" aria-label="Розділи">
+  <button data-v="now" class="on"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Зараз грає</span></button>
+  <button data-v="search"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.74 4.74-1.41 1.41-4.74-4.74A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><span>Пошук</span></button>
+  <button data-v="library"><svg viewBox="0 0 24 24"><path d="M4 3h2v18H4zm5 0h2v18H9zm4.2 1.1l1.9-.6 5.6 17.1-1.9.6z"/></svg><span>Медіатека</span></button>
+  <button data-v="queue"><svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm13 0l5-3v6z"/></svg><span>Черга</span></button>
+</nav>
+<section id="pages" aria-live="polite">
+  <div id="pageHead"><button id="pgBack" aria-label="Назад" hidden>‹</button><h2 id="pgTitle"></h2></div>
+  <div id="pgBody"></div>
+  <div id="mini"><div class="mc"></div><div class="mt"><b id="mTitle">—</b><span id="mArtist"></span></div>
+    <button class="ib" id="mPlay" aria-label="Пауза або відтворення"><svg viewBox="0 0 24 24"><path id="mIco" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button class="ib" id="mNext" aria-label="Наступний трек"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+</section>
+<div id="gest"></div>
+<div id="sheetBg" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
 
 <div id="cardM" hidden><div class="cm">
   <img id="cardImg" alt="Картка з рядком пісні">
@@ -535,7 +677,7 @@
   const DEF = { mode:'edit', bg:'cover', font:'Unbounded', size:100, shake:55, dim:25,
                 colors:'auto', c1:'#ff2e88', c2:'#00e5ff', tx:'#ffffff', upper:'off', align:'center', side:'on',
                 smart:'on', hit:'accent', wspeed:100, cover:'square',
-                auto:'off', weather:'on', chorus:'on', intro:'on', credits:'on', mic:'off', ytBlur:4 };
+                auto:'off', weather:'on', chorus:'on', intro:'on', credits:'on', mic:'off', ytBlur:4, titleFx:'glow' };
   let user = Object.assign({}, DEF);
   try { Object.assign(user, JSON.parse(store.get('ly_cfg') || '{}')); } catch(e){}
   user.mic = 'off'; // the microphone always needs a fresh tap
@@ -569,53 +711,48 @@
   function slider(key, label, min, max){
     return `<div class="row"><label for="r_${key}">${label}</label></div><input type="range" id="r_${key}" data-r="${key}" min="${min}" max="${max}">`;
   }
+  const G = (t, b, o) => `<details class="grp"${o ? ' open' : ''}><summary>${t}</summary>${b}</details>`;
   $('pBody').innerHTML =
-    '<h3>Готові стилі</h3><div class="chips">' + PRESETS.map((p,i)=>`<button class="chip preset" data-p="${i}">${p[0]}</button>`).join('') + '</div>' +
-    '<h3>Автостиль</h3>' + chipGroup('auto', [['on','Сам підбирає стиль'],['off','Вимкнено']]) +
-    '<p class="note">Сайт дивиться на темп співу і слова пісні (темні, про кохання…) і для кожного треку сам вибирає стиль. Якщо вибереш режим, фон чи шрифт вручну, автостиль вимкнеться.</p>' +
-    '<h3>Як з\'являється текст</h3>' + chipGroup('mode', MODES) +
-    '<h3>Фон</h3>' + chipGroup('bg', BGS) +
-    slider('dim','Затемнення фону',0,80) +
-    '<h3>Кліп з YouTube</h3>' + slider('ytBlur','Розмиття кліпу',0,20) +
-    `<div class="row"><label for="ytLink">Посилання на кліп для цієї пісні</label></div>
-     <input id="ytLink" class="tin" placeholder="https://youtu.be/…" autocomplete="off" spellcheck="false">
-     <div class="row"><label for="ytKey">Ключ YouTube API (для автопошуку)</label></div>
-     <input id="ytKey" class="tin" placeholder="необов'язково" autocomplete="off" spellcheck="false">
-     <div class="row"><label for="r_ytOff">Зсув кліпу відносно пісні</label><span class="val" id="ytOffVal"></span></div>
-     <input type="range" id="r_ytOff" min="-30" max="30" step="0.5">
-     <div class="chips" style="margin-top:8px"><button class="chip" id="ytNext">Інший кліп</button></div>
-     <p class="note">Кліп грає без звуку і підганяється під пісню у Spotify. Без ключа встав посилання сам: сайт запам'ятає його для цієї пісні. З ключем шукає сам.</p>` +
-    '<h3>Шрифт</h3>' + chipGroup('font', FONTS.map(f=>[f,f]), true) +
-    slider('size','Розмір тексту',60,160) +
-    '<h3>Коли трясти екран</h3>' + chipGroup('hit', [['accent','Тільки на акцентах'],['all','Кожен рядок'],['never','Ніколи']]) +
-    slider('shake','Сила тряски',0,100) +
-    '<p class="note">Акценти: перший рядок після паузи, початок приспіву (рядки, що повторюються) і рядки зі знаком оклику.</p>' +
-    '<h3>«Розумні» слова</h3>' + chipGroup('smart', [['on','Увімкнено'],['off','Вимкнено']]) +
-    '<p class="note">Сайт сам шукає в тексті слова-образи: червоний, вогонь, лід, серце, ніч, зірки, золото… (українською та англійською) і фарбує їх, додає ефект і підсвічує фон тим кольором.</p>' +
-    '<h3>Синхронізація</h3>' +
-    `<div class="row"><label for="r_off">Зсув тексту</label><span class="val" id="offVal"></span></div><input type="range" id="r_off" min="-2000" max="2000" step="100">
-     <p class="note">Вправо, якщо текст відстає від співу, вліво, якщо поспішає.</p>` +
-    slider('wspeed','Темп співу (якщо слова відстають — вправо)',50,200) +
-    '<p class="note">Слова з\'являються за складами: довге слово займає більше часу, після коми є пауза. Темп сайт сам вираховує для кожної пісні, повзунок лише підправляє його.</p>' +
-    '<h3>Погода зі слів</h3>' + chipGroup('weather', [['on','Так'],['off','Ні']]) +
-    '<p class="note">«Дощ» — на екрані дощ, «сніг»/«холод» — сніг, «вогонь» — іскри, «серце» — сердечка, «зірки» — спалахи.</p>' +
-    '<h3>Приспів як подія</h3>' + chipGroup('chorus', [['on','Так'],['off','Ні']]) +
-    '<h3>Титр на початку треку</h3>' + chipGroup('intro', [['on','Так'],['off','Ні']]) +
-    '<h3>Титри в кінці</h3>' + chipGroup('credits', [['on','Так'],['off','Ні']]) +
-    '<h3>Реакція на бас (мікрофон)</h3>' + chipGroup('mic', [['on','Увімкнути'],['off','Вимкнено']]) +
-    '<p class="note">Фон, частинки й платівка пульсують під удари бочки. Потрібна колонка поруч з планшетом, у навушниках не спрацює.</p>' +
-    '<h3>Кольори</h3>' + chipGroup('colors', [['auto','З обкладинки'],['custom','Свої']]) +
-    `<div class="row"><label for="k_c1">Колір 1 (акцент)</label><input type="color" id="k_c1" data-c="c1"></div>
-     <div class="row"><label for="k_c2">Колір 2</label><input type="color" id="k_c2" data-c="c2"></div>
-     <div class="row"><label for="k_tx">Колір тексту</label><input type="color" id="k_tx" data-c="tx"></div>` +
-    '<h3>Великі літери</h3>' + chipGroup('upper', [['on','Так'],['off','Ні']]) +
-    '<h3>Вирівнювання</h3>' + chipGroup('align', [['center','По центру'],['left','Зліва']]) +
-    '<h3>Обкладинка і назва пісні</h3>' + chipGroup('side', [['on','Показувати'],['off','Сховати']]) +
-    '<div style="height:8px"></div>' + chipGroup('cover', [['square','Квадратна обкладинка'],['vinyl','Вініл']]) +
-    '<p class="note">Якщо тексту немає (інструментал), завжди крутиться велика платівка.</p>' +
-    '<p class="note">Усе зберігається на цьому пристрої. Кнопки −0.5с / +0.5с зсувають текст, якщо він відстає чи поспішає.</p>' +
-    '<p class="note">Керування Spotify — кнопки внизу екрана (пробіл — пауза, стрілки — треки). Свайп по екрану вліво/вправо — наступний/попередній трек, подвійний тап — в улюблені. Кнопка з нотами відкриває медіатеку: пошук, плейлисти, черга, пристрої, гучність, таймер сну. Якщо щось не працює, натисни «Вийти» й увійди знову: Spotify має дати новий дозвіл.</p>' +
-    '<div class="chips" style="margin-top:14px"><button class="chip" id="pReset">Скинути все</button></div>';
+    G('Готові стилі', '<div class="chips">' + PRESETS.map((p,i)=>`<button class="chip preset" data-p="${i}">${p[0]}</button>`).join('') + '</div>' +
+      '<h3>Автостиль</h3>' + chipGroup('auto', [['on','Сам підбирає під пісню'],['off','Вимкнено']]) +
+      '<p class="note">Дивиться на темп і слова пісні та вибирає стиль сам. Вибереш режим, фон чи шрифт вручну, і автостиль вимкнеться.</p>', true) +
+    G('Текст', '<h3>Як з\'являється</h3>' + chipGroup('mode', MODES) +
+      '<h3>Шрифт</h3>' + chipGroup('font', FONTS.map(f=>[f,f]), true) + slider('size','Розмір тексту',60,160) +
+      '<h3>Назва пісні, коли її співають</h3>' + chipGroup('titleFx', [['glow','Золоте світіння'],['under','Підкреслення'],['big','Більше'],['off','Вимк']]) +
+      '<h3>«Розумні» слова</h3>' + chipGroup('smart', [['on','Увімкнено'],['off','Вимкнено']]) +
+      '<p class="note">Червоний, вогонь, лід, серце, ніч, зірки… фарбуються, отримують ефект і підсвічують фон.</p>' +
+      '<h3>Великі літери</h3>' + chipGroup('upper', [['on','Так'],['off','Ні']]) +
+      '<h3>Вирівнювання</h3>' + chipGroup('align', [['center','По центру'],['left','Зліва']])) +
+    G('Фон', chipGroup('bg', BGS) + slider('dim','Затемнення фону',0,80) +
+      '<h3>Кліп з YouTube</h3>' + slider('ytBlur','Розмиття кліпу',0,20) +
+      `<div class="row"><label for="ytLink">Посилання на кліп для цієї пісні</label></div>
+       <input id="ytLink" class="tin" placeholder="https://youtu.be/…" autocomplete="off" spellcheck="false">
+       <div class="row"><label for="ytKey">Ключ YouTube API (для автопошуку)</label></div>
+       <input id="ytKey" class="tin" placeholder="необов'язково" autocomplete="off" spellcheck="false">
+       <div class="row"><label for="r_ytOff">Зсув кліпу відносно пісні</label><span class="val" id="ytOffVal"></span></div>
+       <input type="range" id="r_ytOff" min="-30" max="30" step="0.5">
+       <div class="chips" style="margin-top:8px"><button class="chip" id="ytNext">Інший кліп</button></div>`) +
+    G('Кольори', chipGroup('colors', [['auto','З обкладинки'],['custom','Свої']]) +
+      `<div class="row"><label for="k_c1">Колір 1 (акцент)</label><input type="color" id="k_c1" data-c="c1"></div>
+       <div class="row"><label for="k_c2">Колір 2</label><input type="color" id="k_c2" data-c="c2"></div>
+       <div class="row"><label for="k_tx">Колір тексту</label><input type="color" id="k_tx" data-c="tx"></div>`) +
+    G('Ефекти', '<h3>Коли трясти екран</h3>' + chipGroup('hit', [['accent','На акцентах'],['all','Кожен рядок'],['never','Ніколи']]) +
+      slider('shake','Сила тряски',0,100) +
+      '<h3>Погода зі слів</h3>' + chipGroup('weather', [['on','Так'],['off','Ні']]) +
+      '<h3>Приспів як подія</h3>' + chipGroup('chorus', [['on','Так'],['off','Ні']]) +
+      '<h3>Титр на початку треку</h3>' + chipGroup('intro', [['on','Так'],['off','Ні']]) +
+      '<h3>Титри в кінці</h3>' + chipGroup('credits', [['on','Так'],['off','Ні']]) +
+      '<h3>Реакція на бас (мікрофон)</h3>' + chipGroup('mic', [['on','Увімкнути'],['off','Вимкнено']]) +
+      '<p class="note">Потрібна колонка поруч, у навушниках не спрацює.</p>') +
+    G('Обкладинка', chipGroup('side', [['on','Показувати'],['off','Сховати']]) +
+      '<div style="height:8px"></div>' + chipGroup('cover', [['square','Квадратна'],['vinyl','Вініл']]) +
+      '<p class="note">Якщо тексту немає, крутиться велика платівка.</p>') +
+    G('Синхронізація', `<div class="row"><label for="r_off">Зсув тексту</label><span class="val" id="offVal"></span></div><input type="range" id="r_off" min="-2000" max="2000" step="100">
+       <p class="note">Вправо, якщо текст відстає від співу, вліво, якщо поспішає.</p>` +
+      slider('wspeed','Темп співу (якщо слова відстають — вправо)',50,200)) +
+    G('Керування і акаунт', '<p class="note">Пробіл — пауза, стрілки — треки. Свайп по екрану вліво/вправо — наступний/попередній трек, подвійний тап — в улюблені.</p>' +
+      '<div class="chips" style="margin-top:10px"><button class="chip" id="btnOut">Вийти зі Spotify</button><button class="chip" id="pReset">Скинути стиль</button></div>' +
+      '<p class="note">Якщо пошук чи плейлисти не працюють, натисни «Вийти» й увійди знову: Spotify має дати нові дозволи.</p>');
 
   function save(){ store.set('ly_cfg', JSON.stringify(user)); }
 
@@ -625,7 +762,7 @@
     root.style.setProperty('--ac', cfg.colors === 'auto' ? `color-mix(in srgb, ${a} 65%, white)` : a);
   }
 
-  let lastMode = null, lastSmart = null, lastBg = null;
+  let lastMode = null, lastSmart = null, lastBg = null, lastTFx = null;
   function apply(){
     cfg = Object.assign({}, user, user.auto === 'on' && autoPick ? autoPick : {});
     root.dataset.mode = cfg.mode; root.dataset.bg = cfg.bg; root.dataset.upper = cfg.upper;
@@ -644,7 +781,7 @@
     document.querySelectorAll('[data-r]').forEach(r => r.value = cfg[r.dataset.r]);
     document.querySelectorAll('[data-c]').forEach(i => i.value = cfg[i.dataset.c]);
     if (cfg.mode !== lastMode){ lastMode = cfg.mode; activeIdx = -2; chatIdx = -99; }
-    if (cfg.smart !== lastSmart){ lastSmart = cfg.smart; if (lines.length) render(); activeIdx = -2; }
+    if (cfg.smart !== lastSmart || cfg.titleFx !== lastTFx){ lastSmart = cfg.smart; lastTFx = cfg.titleFx; if (lines.length) render(); activeIdx = -2; chatIdx = -99; }
     save();
   }
 
@@ -727,12 +864,43 @@
     for (const [re, col, fx] of KW) if (re.test(w)) return [col, fx];
     return null;
   }
-  function markKw(el, word){
+  function markKw(el, word, isT){
+    if (isT && cfg.titleFx !== 'off'){ el.classList.add('tw', 'tw-' + cfg.titleFx); el.dataset.kc = '#ffd35a'; }
     if (cfg.smart !== 'on') return null;
     const k = kwInfo(word);
     if (k){ el.classList.add('kw', 'fx-' + k[1]); el.style.setProperty('--kc', k[0]); el.dataset.kc = k[0]; el.dataset.fx = k[1]; }
     return k;
   }
+  /* ---- title words: highlight when the song's name is sung ---- */
+  let titleSet = new Set();
+  const STOPW = new Set(['the','and','you','for','are','its','was','with','that','this','but','not','мій','моя','моє','мої','твій','твоя','так','але','мене','тебе','мені','тобі','що','він','вона','вони','ми','ви','як','там','тут','все','всі','без','для','про']);
+  function setTitleWords(name){
+    const base = (name || '').replace(/\(.*?\)|\[.*?\]|\s-\s.*$|feat\..*$|ft\..*$/gi, ' ');
+    titleSet = new Set(base.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w => w.length >= 3 && !STOPW.has(w)));
+  }
+  function isTitleWord(word){
+    if (!titleSet.size) return false;
+    const w = word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+    if (w.length < 3) return false;
+    if (titleSet.has(w)) return true;
+    for (const t of titleSet) if (t.length >= 5 && w.length >= 5 && (w.startsWith(t.slice(0, -1)) || t.startsWith(w.slice(0, -1)))) return true;
+    return false;
+  }
+  // a multi-word title counts only when at least two of its words are sung in a row
+  function titleFlags(tokens){
+    if (cfg.titleFx === 'off' || !titleSet.size) return tokens.map(() => false);
+    const f = tokens.map(isTitleWord);
+    if (titleSet.size < 2) return f;
+    const out = f.map(() => false);
+    for (let i = 0; i < f.length;){
+      if (!f[i]){ i++; continue; }
+      let j = i; while (j < f.length && f[j]) j++;
+      if (j - i >= 2) for (let k = i; k < j; k++) out[k] = true;
+      i = j;
+    }
+    return out;
+  }
+
   let tintT;
   function tint(col){
     const t = $('tint'); t.style.setProperty('--tc', col);
@@ -888,7 +1056,7 @@
 
   /* ================= TRACK CHANGE ================= */
   function onTrack(it){
-    curTrack = it; credShown = false; $('credits').classList.remove('go');
+    curTrack = it; setTitleWords(it.name); credShown = false; $('credits').classList.remove('go');
     liked = false; $('pLike').classList.remove('on'); checkLiked(it.id);
     const img = (it.album && it.album.images && it.album.images[0]) ? it.album.images[0].url : '';
     $('title').textContent = it.name;
@@ -1004,10 +1172,11 @@
     lines.forEach(l => {
       const d = document.createElement('div');
       d.className = 'line' + (l.gap ? ' gap' : '');
+      const tf = titleFlags(l.text.split(/\s+/).filter(Boolean)); let wi = 0;
       l.text.split(/(\s+)/).forEach(part => {
         if (!part) return;
         if (/^\s+$/.test(part)){ d.appendChild(document.createTextNode(part)); return; }
-        const sp = document.createElement('span'); sp.textContent = part; markKw(sp, part); d.appendChild(sp);
+        const sp = document.createElement('span'); sp.textContent = part; markKw(sp, part, tf[wi++]); d.appendChild(sp);
       });
       box.appendChild(d);
     });
@@ -1055,6 +1224,7 @@
     curWords = []; curChars = []; shownK = -1;
     const words = text.split(/\s+/).filter(Boolean);
     let bigI = 0; words.forEach((w,i)=>{ if (w.length > words[bigI].length) bigI = i; });
+    const tf = L && !L.gap ? titleFlags(words) : [];
     words.forEach((w,i) => {
       const ws = document.createElement('span'); ws.className = 'w';
       const ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 40;
@@ -1065,7 +1235,7 @@
       ws.style.setProperty('--dl', (Math.random() * 2).toFixed(2) + 's');
       ws.style.setProperty('--len', Math.max(3, [...w].length));
       if (i === bigI && words.length > 2) ws.classList.add('big');
-      markKw(ws, w);
+      markKw(ws, w, tf[i]);
       for (const ch of w){
         const cs = document.createElement('span'); cs.className = 'ch'; cs.textContent = ch; cs.dataset.o = ch;
         ws.appendChild(cs); curChars.push(cs);
@@ -1164,11 +1334,13 @@
     const b = document.createElement('div');
     b.className = 'bub ' + (L.side ? 'me' : 'in') + (L.accent ? ' acc' : '') + (quiet ? ' na' : '');
     let react = null, tc = null, tfx = null;
+    const tf = titleFlags(L.text.split(/\s+/).filter(Boolean)); let wi = 0;
     L.text.split(/(\s+)/).forEach(part => {
       if (!part) return;
       if (/^\s+$/.test(part)){ b.appendChild(document.createTextNode(part)); return; }
       const sp = document.createElement('span'); sp.textContent = part;
-      const k = markKw(sp, part);
+      const isT = tf[wi++]; if (isT) tc = tc || '#ffd35a';
+      const k = markKw(sp, part, isT);
       if (k){ tc = tc || k[0]; tfx = tfx || k[1]; if (k[1] === 'heart') react = '❤️'; else if (k[1] === 'fire' && !react) react = '🔥'; }
       b.appendChild(sp);
     });
@@ -1659,36 +1831,36 @@
     } catch(e){}
   };
 
-  /* ================= LIBRARY + FULL CONTROL ================= */
-  let pstate = { shuffle:false, repeat:'off', device:{ name:'Цей пристрій (демо)', volume_percent:70, supports_volume:true } };
+  /* ================= APP SHELL: tabs, pages, search, library, control ================= */
+  let pstate = { shuffle:false, repeat:'off', device:{ id:'d1', name:'Цей пристрій (демо)', volume_percent:70, supports_volume:true } };
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const imgOf = o => { const im = (o && (o.images || (o.album && o.album.images))) || []; return im.length ? im[im.length - 1].url : ''; };
+  const imgOf = o => { const im = (o && (o.images || (o.album && o.album.images))) || []; return im.length ? im[Math.min(im.length - 1, 1)].url : ''; };
+  const imgBig = o => { const im = (o && (o.images || (o.album && o.album.images))) || []; return im.length ? im[0].url : ''; };
   const artOf = t => (t && t.artists ? t.artists.map(a => a.name).join(', ') : '');
-  let libTab = 'search', libView = null, searchT;
-  const TABS = [['search','Пошук'],['playlists','Плейлисти'],['liked','Улюблені'],['recent','Нещодавні'],['queue','Черга']];
-  $('ltabs').innerHTML = TABS.map(([k,l]) => `<button class="chip" data-t="${k}">${l}</button>`).join('');
-  $('ltabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
+  const bgc = u => u ? `style="background-image:url(&quot;${esc(u)}&quot;)"` : '';
+  const SV = {
+    play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+    heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z"/></svg>'
+  };
 
-  function openLib(){ $('lib').classList.add('open'); document.body.classList.add('ui'); if (!libView) showTab(libTab); refreshCtl(); }
-  function closeLib(){ $('lib').classList.remove('open'); $('devList').hidden = $('sleepList').hidden = true; }
-  $('pLib').onclick = openLib; $('lClose').onclick = closeLib;
-
-  // demo stand-ins so the panel can be tried without Spotify
+  /* ---- demo stand-ins, so everything can be tried without Spotify ---- */
   function demoTracks(){
-    return [{ id:'demo0', uri:'spotify:track:demo0', name:'Демо-пісня', artists:[{ name:'Демо-виконавець' }], album:{ name:'Демо-альбом', images:[{ url:coverUrl }] } },
-            { id:'demo1', uri:'spotify:track:demo1', name:'Демо-інструментал', artists:[{ name:'Демо-виконавець' }], album:{ name:'Демо-альбом', images:[{ url:coverUrl }] } }];
+    const al = { id:'a1', uri:'spotify:album:a1', name:'Демо-альбом', images:[{ url:coverUrl }], release_date:'2026' };
+    return [{ id:'demo0', uri:'spotify:track:demo0', name:'Летимо крізь неон', track_number:1, artists:[{ id:'ar1', name:'Демо-виконавець' }], album:al },
+            { id:'demo1', uri:'spotify:track:demo1', name:'Демо-інструментал', track_number:2, artists:[{ id:'ar1', name:'Демо-виконавець' }], album:al }];
   }
   function demoApi(path){
-    const T = demoTracks();
-    if (path.startsWith('/search')){
-      const q = decodeURIComponent((path.match(/q=([^&]*)/) || [])[1] || '').toLowerCase();
-      return { tracks:{ items:T.filter(t => (t.name + artOf(t)).toLowerCase().includes(q) || 'демо'.includes(q)) },
-               albums:{ items:[{ id:'a1', uri:'spotify:album:a1', name:'Демо-альбом', artists:[{ name:'Демо-виконавець' }], images:[{ url:coverUrl }] }] }, playlists:{ items:[] }, artists:{ items:[] } };
-    }
-    if (path.startsWith('/me/playlists')) return { items:[{ id:'p1', uri:'spotify:playlist:p1', name:'Мій демо-плейлист', owner:{ display_name:'Ти' }, images:[{ url:coverUrl }], items:{ total:2 } }] };
-    if (path.startsWith('/playlists/')) return { items:T.map(t => ({ item:t })) };
-    if (path.startsWith('/albums/')) return { uri:'spotify:album:a1', name:'Демо-альбом', images:[{ url:coverUrl }], tracks:{ items:T } };
-    if (path.startsWith('/me/tracks') || path.startsWith('/me/player/recently')) return { items:T.map(t => ({ track:t })) };
+    const T = demoTracks(), al = T[0].album, ar = { id:'ar1', uri:'spotify:artist:ar1', name:'Демо-виконавець', images:[{ url:coverUrl }] };
+    const pl = { id:'p1', uri:'spotify:playlist:p1', name:'Мій демо-плейлист', owner:{ display_name:'Ти' }, images:[{ url:coverUrl }], items:{ total:2 } };
+    if (path.startsWith('/search')) return { tracks:{ items:T, total:2 }, artists:{ items:[ar], total:1 }, albums:{ items:[al], total:1 }, playlists:{ items:[pl], total:1 } };
+    if (path.startsWith('/me/playlists')) return { items:[pl], total:1 };
+    if (path.startsWith('/playlists/')) return { items:T.map(t => ({ item:t })), total:2 };
+    if (path.startsWith('/albums/')) return Object.assign({}, al, { artists:[ar], tracks:{ items:T, total:2 } });
+    if (path.startsWith('/me/albums')) return { items:[{ album:Object.assign({}, al, { artists:[ar] }) }], total:1 };
+    if (path.startsWith('/me/following')) return { artists:{ items:[ar] } };
+    if (/^\/artists\/[^/]+\/albums/.test(path)) return { items:[Object.assign({}, al, { artists:[ar] })] };
+    if (path.startsWith('/artists/')) return ar;
+    if (path.startsWith('/me/tracks') || path.startsWith('/me/player/recently')) return { items:T.map(t => ({ track:t })), total:2 };
     if (path.startsWith('/me/player/queue')) return { currently_playing:T[0], queue:[T[1], T[0], T[1]] };
     if (path.startsWith('/me/player/devices')) return { devices:[{ id:'d1', name:'Цей пристрій (демо)', type:'Computer', is_active:true, supports_volume:true, volume_percent:70 },
                                                                { id:'d2', name:'iPhone (демо)', type:'Smartphone', is_active:false, supports_volume:false }] };
@@ -1698,200 +1870,387 @@
     if (DEMO) return demoApi(path);
     const r = await sp('GET', path);
     if (!r) return null;
-    if (r.status === 403 || r.status === 401){ toast('Потрібен новий дозвіл: натисни «Вийти» й увійди знову'); return null; }
+    if (r.status === 401 || r.status === 403) return null;
     if (!r.ok || r.status === 204) return null;
     return r.json().catch(()=>null);
   }
 
-  const trackItem = (t, ctx, list) => ({ kind:'track', title:t.name, sub:artOf(t) + (t.album && t.album.name ? ' · ' + t.album.name : ''), img:imgOf(t), uri:t.uri, id:t.id, ctx, list });
-  function libRender(items, back){
-    libView = { items, back };
-    const head = back ? `<div class="lback"><button id="lBack">← Назад</button><b>${esc(back.title)}</b>${back.ctx ? '<button id="lAll">Грати все</button>' : ''}</div>` : '';
-    if (!items.length){ $('lBody').innerHTML = head + '<div class="lempty">Нічого немає</div>'; bindBack(back); return; }
-    $('lBody').innerHTML = head + items.map((it, i) => it.kind === 'h' ? `<div class="lh">${esc(it.title)}</div>` :
-      `<div class="li${it.kind === 'artist' ? ' round' : ''}${it.id && it.id === st.id ? ' now' : ''}" data-i="${i}">
-        <div class="lc" style="${it.img ? `background-image:url(&quot;${esc(it.img)}&quot;)` : ''}"></div>
-        <div class="lt"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span></div>
-        ${it.kind === 'track' ? `<button class="lqb" data-q="${i}" aria-label="Додати в чергу">+</button>` : '<span class="lgo">›</span>'}</div>`).join('');
-    bindBack(back);
-    $('lBody').querySelectorAll('.li').forEach(el => el.onclick = e => {
-      const it = items[+el.dataset.i];
-      if (e.target.closest('[data-q]')){ addQueue(it); return; }
-      openItem(it);
-    });
-  }
-  function bindBack(back){
-    const b = $('lBack'); if (b) b.onclick = () => back.prev ? libRender(back.prev.items, back.prev.back) : showTab(libTab);
-    const a = $('lAll'); if (a) a.onclick = () => play({ context_uri:back.ctx });
-  }
-  function loading(){ $('lBody').innerHTML = '<div class="lempty">Завантажую…</div>'; }
-
-  async function showTab(k){
-    libTab = k;
-    $('ltabs').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('sel', b.dataset.t === k));
-    $('lq').hidden = k !== 'search';
-    if (k === 'search'){ if ($('lq').value.trim()) doSearch(); else { libView = null; $('lBody').innerHTML = '<div class="lempty">Введи назву пісні, виконавця чи альбому</div>'; } setTimeout(()=>$('lq').focus(), 50); return; }
-    loading();
-    if (k === 'playlists'){
-      const j = await spJ('/me/playlists?limit=50'); if (libTab !== k) return;
-      const items = [{ kind:'liked', title:'Улюблені пісні', sub:'Твої ❤', img:'' }].concat(((j && j.items) || []).filter(Boolean).map(pl => ({
-        kind:'playlist', title:pl.name, sub:(pl.owner && pl.owner.display_name ? pl.owner.display_name : '') + (pl.items && pl.items.total != null ? ' · ' + pl.items.total + ' пісень' : (pl.tracks && pl.tracks.total != null ? ' · ' + pl.tracks.total + ' пісень' : '')),
-        img:imgOf(pl), id:pl.id, uri:pl.uri })));
-      libRender(items);
-    } else if (k === 'liked'){
-      const j = await spJ('/me/tracks?limit=50'); if (libTab !== k) return;
-      const list = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean);
-      libRender(list.map(t => trackItem(t, null, list)));
-    } else if (k === 'recent'){
-      const j = await spJ('/me/player/recently-played?limit=50'); if (libTab !== k) return;
-      const seen = new Set(), list = ((j && j.items) || []).map(x => x.track || x.item).filter(t => t && !seen.has(t.id) && seen.add(t.id));
-      libRender(list.map(t => trackItem(t, null, null)));
-    } else if (k === 'queue'){
-      const j = await spJ('/me/player/queue'); if (libTab !== k) return;
-      const q = ((j && j.queue) || []).slice(0, 30);
-      const items = [];
-      if (j && j.currently_playing){ items.push({ kind:'h', title:'Зараз грає' }, trackItem(j.currently_playing)); }
-      if (q.length){ items.push({ kind:'h', title:'Далі' }); q.forEach((t, i) => items.push(Object.assign(trackItem(t), { qpos:i + 1 }))); }
-      libRender(items);
-    }
-  }
-  $('lq').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(doSearch, 450); });
-  $('lq').addEventListener('keydown', e => { if (e.key === 'Enter'){ clearTimeout(searchT); doSearch(); $('lq').blur(); } });
-  async function doSearch(){
-    const q = $('lq').value.trim(); if (!q) return;
-    loading();
-    const j = await spJ('/search?q=' + encodeURIComponent(q) + '&type=track,artist,album,playlist&limit=10');
-    if (libTab !== 'search' || $('lq').value.trim() !== q) return;
-    if (!j){ $('lBody').innerHTML = '<div class="lempty">Не вдалося знайти</div>'; return; }
-    const items = [];
-    const tr = ((j.tracks && j.tracks.items) || []).filter(Boolean);
-    if (tr.length){ items.push({ kind:'h', title:'Пісні' }); tr.forEach(t => items.push(trackItem(t, null, tr))); }
-    const ar = ((j.artists && j.artists.items) || []).filter(Boolean);
-    if (ar.length){ items.push({ kind:'h', title:'Виконавці' }); ar.slice(0, 5).forEach(a => items.push({ kind:'artist', title:a.name, sub:'Виконавець · увімкнути', img:imgOf(a), uri:a.uri, id:a.id })); }
-    const al = ((j.albums && j.albums.items) || []).filter(Boolean);
-    if (al.length){ items.push({ kind:'h', title:'Альбоми' }); al.forEach(a => items.push({ kind:'album', title:a.name, sub:artOf(a) + (a.release_date ? ' · ' + a.release_date.slice(0,4) : ''), img:imgOf(a), uri:a.uri, id:a.id })); }
-    const pl = ((j.playlists && j.playlists.items) || []).filter(Boolean);
-    if (pl.length){ items.push({ kind:'h', title:'Плейлисти' }); pl.forEach(p => items.push({ kind:'playlist', title:p.name, sub:p.owner && p.owner.display_name ? p.owner.display_name : '', img:imgOf(p), uri:p.uri, id:p.id })); }
-    libRender(items);
-  }
-
-  async function openItem(it){
-    const prev = libView;
-    if (it.kind === 'track'){
-      if (it.qpos){ skipTo(it.qpos); return; }
-      if (it.ctx) play({ context_uri:it.ctx, offset:{ uri:it.uri } });
-      else if (it.list && it.list.length > 1) play({ uris:it.list.slice(0, 100).map(t => t.uri), offset:{ uri:it.uri } });
-      else play({ uris:[it.uri] });
+  /* ---- playback that always keeps a context, so «next» works ---- */
+  async function playBody(body, fallbackPos){
+    if (DEMO){
+      let u = (body.offset && body.offset.uri) || '';
+      if (!u && body.uris) u = body.uris[(body.offset && body.offset.position) || 0] || '';
+      if (!u && body.offset && body.offset.position) u = 'demo' + (body.offset.position % 2);
+      demoCtl && demoCtl.play(String(u).endsWith('1') ? 1 : 0);
       return;
     }
-    if (it.kind === 'artist'){ play({ context_uri:it.uri }); return; }
-    loading();
-    if (it.kind === 'album'){
-      const a = await spJ('/albums/' + it.id);
-      const list = ((a && a.tracks && a.tracks.items) || []).map(t => Object.assign({}, t, { album:{ name:a.name, images:a.images } }));
-      libRender(list.map(t => trackItem(t, it.uri)), { title:it.title, ctx:it.uri, prev });
-    } else if (it.kind === 'playlist'){
-      const j = await spJ('/playlists/' + it.id + '/items?limit=100');
-      const list = ((j && j.items) || []).map(x => x.item || x.track).filter(t => t && t.type !== 'episode' && t.uri);
-      libRender(list.map(t => trackItem(t, it.uri)), { title:it.title + (list.length ? '' : ' (Spotify показує пісні лише з твоїх плейлистів, але увімкнути можна)'), ctx:it.uri, prev });
-    } else if (it.kind === 'liked'){
-      const j = await spJ('/me/tracks?limit=50');
-      const list = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean);
-      libRender(list.map(t => trackItem(t, null, list)), { title:'Улюблені пісні', prev });
+    let r = await sp('PUT', '/me/player/play', body);
+    if (r && !r.ok && r.status !== 404 && body.offset && body.offset.uri && fallbackPos != null){
+      body.offset = { position:fallbackPos }; r = await sp('PUT', '/me/player/play', body);
     }
-  }
-
-  async function play(body){
-    if (DEMO){
-      const u = (body.offset && body.offset.uri) || (body.uris && body.uris[0]) || '';
-      demoCtl && demoCtl.play(u.endsWith('demo1') ? 1 : 0); toast('Грає'); return;
+    if (r && r.status === 404){
+      const j = await spJ('/me/player/devices'); const d = ((j && j.devices) || [])[0];
+      if (d){ r = await sp('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), body); if (r && r.ok) toast('Грає на «' + d.name + '»'); }
     }
-    const r = await sp('PUT', '/me/player/play', body);
-    if (r && r.ok){ toast('Грає'); schedule(600); }
+    if (r && r.ok) schedule(700);
   }
-  async function addQueue(it){
-    if (DEMO){ toast('«' + it.title + '» додано в чергу'); return; }
-    const r = await sp('POST', '/me/player/queue?uri=' + encodeURIComponent(it.uri));
-    if (r && r.ok) toast('«' + it.title + '» додано в чергу');
+  // o = { t:track, ctx:{uri,byPos}|{uris}|null, idx, qpos }
+  function playItem(o){
+    const t = o.t;
+    if (o.qpos) return skipTo(o.qpos);
+    if (o.ctx && o.ctx.uri) return playBody({ context_uri:o.ctx.uri, offset:o.ctx.byPos ? { position:o.idx } : { uri:t.uri } }, o.idx);
+    if (o.ctx && o.ctx.uris){ const w = o.ctx.uris.slice(o.idx, o.idx + 100); return playBody({ uris:w, offset:{ position:0 } }); }
+    if (t.album && t.album.uri) return playBody({ context_uri:t.album.uri, offset:{ uri:t.uri } }, Math.max(0, (t.track_number || 1) - 1));
+    return playBody({ uris:[t.uri] });
+  }
+  async function playCtx(uri, shuffle){
+    if (shuffle != null && !DEMO){ await sp('PUT', '/me/player/shuffle?state=' + !!shuffle); }
+    if (shuffle != null) pstate.shuffle = !!shuffle;
+    return playBody({ context_uri:uri });
+  }
+  async function addQueue(t){
+    if (!DEMO){ const r = await sp('POST', '/me/player/queue?uri=' + encodeURIComponent(t.uri)); if (!r || !r.ok) return; }
+    toast('«' + t.name + '» буде наступною');
   }
   async function skipTo(n){
-    toast('Перемикаю на ' + n + '-у в черзі…');
-    for (let i = 0; i < n; i++){ if (DEMO){ demoCtl.next(); } else { await sp('POST', '/me/player/next'); await new Promise(r => setTimeout(r, 250)); } }
-    setTimeout(() => libTab === 'queue' && showTab('queue'), 900);
+    for (let i = 0; i < n; i++){ if (DEMO) demoCtl.next(); else { await sp('POST', '/me/player/next'); await new Promise(r => setTimeout(r, 250)); } }
+    setTimeout(() => { if (view === 'queue') showPage(); }, 900);
+  }
+  async function likeTrack(t){
+    if (!DEMO){ const r = await sp('PUT', '/me/library?uris=' + encodeURIComponent(t.uri)); if (!r || !r.ok) return; }
+    if (t.id === st.id){ liked = true; $('pLike').classList.add('on'); }
+    toast('Додано в улюблені');
   }
 
-  /* ---- shuffle / repeat / devices / volume ---- */
-  const REP = { off:'вимк', context:'усе', track:'одна пісня' };
-  function refreshCtl(){
-    $('cShuf').textContent = 'Перемішати: ' + (pstate.shuffle ? 'так' : 'вимк'); $('cShuf').classList.toggle('sel', pstate.shuffle);
-    $('cRep').textContent = 'Повтор: ' + REP[pstate.repeat]; $('cRep').classList.toggle('sel', pstate.repeat !== 'off');
-    const d = pstate.device;
-    $('cDev').textContent = 'Грає на: ' + (d ? d.name : '—');
-    const v = $('cVol'); v.disabled = !(d && d.supports_volume);
-    if (d && d.volume_percent != null && document.activeElement !== v) v.value = d.volume_percent;
-    $('cSleep').textContent = sleep ? 'Сон: ' + (sleep.track ? 'після пісні' : Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000)) + ' хв') : 'Таймер сну';
-    $('cSleep').classList.toggle('sel', !!sleep);
+  /* ---- views & navigation ---- */
+  let view = 'now';
+  const stacks = { search:[], library:[], queue:[] };
+  const ROOTS = { search:{ t:'search' }, library:{ t:'library' }, queue:{ t:'queue' } };
+  const TITLES = { search:'Пошук', library:'Медіатека', queue:'Черга' };
+  function setView(v){
+    view = v; root.dataset.v = v;
+    document.querySelectorAll('#tabbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    closeSheet();
+    if (v !== 'now'){ if (!stacks[v].length) stacks[v].push(Object.assign({}, ROOTS[v])); showPage(); }
+    document.body.classList.add('ui'); pokeUI();
   }
-  $('cShuf').onclick = () => { pstate.shuffle = !pstate.shuffle; refreshCtl(); if (!DEMO) sp('PUT', '/me/player/shuffle?state=' + pstate.shuffle); };
-  $('cRep').onclick = () => { pstate.repeat = { off:'context', context:'track', track:'off' }[pstate.repeat]; refreshCtl(); if (!DEMO) sp('PUT', '/me/player/repeat?state=' + pstate.repeat); };
-  let volT;
-  $('cVol').addEventListener('input', e => {
-    const v = +e.target.value; if (pstate.device) pstate.device.volume_percent = v;
-    clearTimeout(volT); volT = setTimeout(() => { if (!DEMO) sp('PUT', '/me/player/volume?volume_percent=' + v); }, 250);
+  function push(pg){ stacks[view].push(pg); showPage(); }
+  function back(){ const s = stacks[view]; if (s.length > 1){ s.pop(); showPage(); } }
+  $('pgBack').onclick = back;
+  $('tabbar').onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    if (b.dataset.v === view && view !== 'now'){ stacks[view] = [Object.assign({}, ROOTS[view])]; showPage(); return; }
+    setView(b.dataset.v);
+  };
+  $('mini').onclick = e => { if (!e.target.closest('button')) setView('now'); };
+  $('mPlay').onclick = togglePlay; $('mNext').onclick = nextTrack;
+
+  let REG = [], pageN = 0;
+  const R = o => { REG.push(o); return REG.length - 1; };
+  const curPg = () => { const s = stacks[view]; return s[s.length - 1]; };
+  function showPage(){
+    const s = stacks[view], pg = s[s.length - 1];
+    $('pgBack').hidden = s.length < 2;
+    $('pgTitle').textContent = pg.title || TITLES[pg.t] || '';
+    $('pgBody').scrollTop = 0;
+    const n = ++pageN;
+    if (pg.t === 'search') return pageSearch(pg);
+    $('pgBody').innerHTML = '<div class="lempty">Завантажую…</div>';
+    const fn = { library:pageLibrary, queue:pageQueue, coll:pageColl, artist:pageArtist }[pg.t];
+    fn && fn(pg, n);
+  }
+  const live = n => n === pageN;
+  function paint(html){ $('pgBody').innerHTML = html; }
+
+  /* ---- row & tile builders ---- */
+  function trRow(o, num){
+    const t = o.t, now = t.id && t.id === st.id;
+    return `<div class="tr${now ? ' now' : ''}" data-a="play" data-i="${R(o)}">
+      ${num != null ? `<span class="n">${esc(num)}</span>` : `<div class="c" ${bgc(imgOf(t))}></div>`}
+      <div class="x"><b>${esc(t.name)}</b><span>${esc(artOf(t))}</span></div>
+      <button class="more" data-a="more" data-i="${REG.length - 1}" aria-label="Ще дії">⋯</button></div>`;
+  }
+  function tile(kind, obj, sub){
+    const round = kind === 'artist';
+    return `<button class="tile${round ? ' round' : ''}" data-a="open" data-i="${R({ kind, obj })}">
+      <div class="c" ${bgc(imgBig(obj))}></div><b>${esc(obj.name)}</b><span>${esc(sub || '')}</span></button>`;
+  }
+  const subOf = (kind, o) => kind === 'album' ? artOf(o) + (o.release_date ? ' · ' + o.release_date.slice(0, 4) : '')
+    : kind === 'playlist' ? (o.owner && o.owner.display_name ? o.owner.display_name : 'Плейлист') : 'Виконавець';
+  function openObj(kind, obj){
+    if (kind === 'artist') push({ t:'artist', id:obj.id, uri:obj.uri, title:obj.name, img:imgBig(obj) });
+    else if (kind === 'liked') push({ t:'coll', kind:'liked', title:'Улюблені пісні' });
+    else push({ t:'coll', kind, id:obj.id, uri:obj.uri, title:obj.name, img:imgBig(obj), sub:subOf(kind, obj) });
+  }
+
+  /* ---- clicks inside pages (one handler for everything) ---- */
+  $('pgBody').addEventListener('click', e => {
+    const el = e.target.closest('[data-a]'); if (!el) return;
+    const a = el.dataset.a, o = REG[+el.dataset.i];
+    if (view === 'search' && sQuery && ['play','open','top'].includes(a)) addRecent(sQuery);
+    if (a === 'more'){ e.stopPropagation(); trackSheet(o); return; }
+    if (a === 'play') playItem(o);
+    else if (a === 'open') openObj(o.kind, o.obj);
+    else if (a === 'top'){ if (o.kind === 'track') playItem({ t:o.obj }); else openObj(o.kind, o.obj); }
+    else if (a === 'topplay'){ e.stopPropagation(); if (o.kind === 'track') playItem({ t:o.obj }); else playCtx(o.obj.uri); }
+    else if (a === 'ctx') playCtx(el.dataset.u, el.dataset.s === '1' ? true : null);
+    else if (a === 'liked-play'){ const pg = curPg(); if (pg.list && pg.list.length) playItem({ t:pg.list[0], ctx:{ uris:pg.list.map(x => x.uri) }, idx:0 }); }
+    else if (a === 'liked-shuf'){ const pg = curPg(); if (pg.list && pg.list.length){ const i = Math.random() * pg.list.length | 0; if (!DEMO) sp('PUT', '/me/player/shuffle?state=true'); pstate.shuffle = true; playItem({ t:pg.list[i], ctx:{ uris:pg.list.map(x => x.uri) }, idx:i }); } }
+    else if (a === 'filt'){ sFilter = el.dataset.f; runSearch(); document.querySelectorAll('.fchip').forEach(c => c.classList.toggle('on', c.dataset.f === sFilter)); }
+    else if (a === 'rec'){ sQuery = el.dataset.q; $('sq').value = sQuery; runSearch(); }
+    else if (a === 'recdel'){ e.stopPropagation(); recents = recents.filter(x => x !== el.dataset.q); store.set('ly_recent', JSON.stringify(recents)); drawRecent(); }
+    else if (a === 'seg'){ libSeg = el.dataset.s; showPage(); }
+    else if (a === 'more-load'){ const pg = curPg(); el.remove(); (pg.t === 'search' ? runSearch(true) : loadColl(pg, pageN, true)); }
   });
-  $('cDev').onclick = async () => {
-    const box = $('devList');
-    if (!box.hidden){ box.hidden = true; return; }
-    $('sleepList').hidden = true; box.hidden = false; box.innerHTML = '<span class="lempty" style="padding:6px">Шукаю пристрої…</span>';
-    const j = await spJ('/me/player/devices');
-    const ds = (j && j.devices) || [];
-    if (!ds.length){ box.innerHTML = '<span style="opacity:.6;font-size:14px;padding:6px 2px">Пристроїв не видно: відкрий Spotify на телефоні, ПК чи колонці</span>'; return; }
-    box.innerHTML = ds.map((d, i) => `<button class="chip${d.is_active ? ' sel' : ''}" data-d="${i}">${esc(d.name)}</button>`).join('');
-    box.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
-      const d = ds[+b.dataset.d];
-      pstate.device = d; refreshCtl(); box.hidden = true;
-      if (!DEMO){ const r = await sp('PUT', '/me/player', { device_ids:[d.id], play:true }); if (r && r.ok) toast('Музика тепер на «' + d.name + '»'); }
-      else toast('Музика тепер на «' + d.name + '»');
-    });
-  };
 
-  /* ---- sleep timer ---- */
+  /* ---- search ---- */
+  let sFilter = 'all', sQuery = '', sOff = 0, sT;
+  let recents = []; try { recents = JSON.parse(store.get('ly_recent') || '[]'); } catch(e){}
+  function addRecent(q){ recents = [q].concat(recents.filter(x => x.toLowerCase() !== q.toLowerCase())).slice(0, 10); store.set('ly_recent', JSON.stringify(recents)); }
+  const FILT = [['all','Усе'],['track','Пісні'],['artist','Виконавці'],['album','Альбоми'],['playlist','Плейлисти']];
+  function pageSearch(){
+    paint(`<div class="sbox"><input id="sq" type="search" placeholder="Що хочеш послухати?" value="${esc(sQuery)}" enterkeyhint="search" autocomplete="off" autocorrect="off"></div>
+      <div class="fchips">${FILT.map(([f,l]) => `<button class="fchip${f === sFilter ? ' on' : ''}" data-a="filt" data-f="${f}">${l}</button>`).join('')}</div>
+      <div id="sres"></div>`);
+    const q = $('sq');
+    q.addEventListener('input', () => { sQuery = q.value.trim(); clearTimeout(sT); sT = setTimeout(runSearch, 380); });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter'){ clearTimeout(sT); sQuery = q.value.trim(); runSearch(); q.blur(); } });
+    if (sQuery) runSearch(); else { drawRecent(); if (!matchMedia('(pointer:coarse)').matches) q.focus(); }
+  }
+  function drawRecent(){
+    const box = $('sres'); if (!box) return;
+    if (!recents.length){ box.innerHTML = '<div class="lempty">Шукай пісні, виконавців, альбоми та плейлисти</div>'; return; }
+    box.innerHTML = '<div class="sec">Нещодавні пошуки</div>' + recents.map(q =>
+      `<div class="rec" data-a="rec" data-q="${esc(q)}"><span>${esc(q)}</span><button class="more" data-a="recdel" data-q="${esc(q)}" aria-label="Прибрати">✕</button></div>`).join('');
+  }
+  async function runSearch(more){
+    const q = sQuery, box = $('sres'); if (!box) return;
+    if (!q){ drawRecent(); return; }
+    if (!more){ sOff = 0; REG = []; box.innerHTML = '<div class="lempty">Шукаю…</div>'; }
+    const types = sFilter === 'all' ? 'track,artist,album,playlist' : sFilter;
+    const j = await spJ('/search?q=' + encodeURIComponent(q) + '&type=' + types + '&limit=10&offset=' + sOff);
+    if (q !== sQuery || !$('sres')) return;
+    if (!j){ box.innerHTML = '<div class="lempty">Не вдалося знайти. Перевір інтернет або увійди знову.</div>'; return; }
+    const tr = ((j.tracks && j.tracks.items) || []).filter(Boolean), ar = ((j.artists && j.artists.items) || []).filter(Boolean);
+    const al = ((j.albums && j.albums.items) || []).filter(Boolean), pl = ((j.playlists && j.playlists.items) || []).filter(Boolean);
+    let h = '';
+    if (sFilter === 'all'){
+      const ql = q.toLowerCase(), exactAr = ar.find(a => a.name.toLowerCase() === ql);
+      const top = exactAr ? { kind:'artist', obj:exactAr } : tr[0] ? { kind:'track', obj:tr[0] } : ar[0] ? { kind:'artist', obj:ar[0] } : al[0] ? { kind:'album', obj:al[0] } : null;
+      if (top){
+        const i = R(top), o = top.obj;
+        h += `<div class="sec">Найкращий результат</div><div class="topr${top.kind === 'artist' ? ' round' : ''}" data-a="top" data-i="${i}">
+          <div class="c" ${bgc(imgBig(o))}></div><div class="x"><b>${esc(o.name)}</b><span>${top.kind === 'artist' ? 'Виконавець' : top.kind === 'track' ? 'Пісня · ' + esc(artOf(o)) : 'Альбом · ' + esc(artOf(o))}</span></div>
+          <button class="pbtn" data-a="topplay" data-i="${i}" aria-label="Грати">${SV.play}</button></div>`;
+      }
+      if (tr.length) h += '<div class="sec">Пісні</div>' + tr.slice(0, 5).map(t => trRow({ t })).join('');
+      if (ar.length) h += '<div class="sec">Виконавці</div><div class="hrow">' + ar.map(a => tile('artist', a, 'Виконавець')).join('') + '</div>';
+      if (al.length) h += '<div class="sec">Альбоми</div><div class="hrow">' + al.map(a => tile('album', a, subOf('album', a))).join('') + '</div>';
+      if (pl.length) h += '<div class="sec">Плейлисти</div><div class="hrow">' + pl.map(p => tile('playlist', p, subOf('playlist', p))).join('') + '</div>';
+      if (!h) h = '<div class="lempty">Нічого не знайдено</div>';
+      box.innerHTML = h; return;
+    }
+    const got = sFilter === 'track' ? tr : sFilter === 'artist' ? ar : sFilter === 'album' ? al : pl;
+    const total = ((j[sFilter + 's'] || {}).total) || 0;
+    h = sFilter === 'track' ? got.map(t => trRow({ t })).join('') : got.map(o => tile(sFilter, o, subOf(sFilter, o))).join('');
+    if (more){ const g = box.querySelector('.grid'); if (g && sFilter !== 'track') g.insertAdjacentHTML('beforeend', h); else box.insertAdjacentHTML('beforeend', h); }
+    else box.innerHTML = got.length ? (sFilter === 'track' ? h : `<div class="grid">${h}</div>`) : '<div class="lempty">Нічого не знайдено</div>';
+    sOff += 10;
+    if (got.length === 10 && sOff < Math.min(total, 200)) box.insertAdjacentHTML('beforeend', '<button class="loadmore" data-a="more-load">Показати ще</button>');
+  }
+
+  /* ---- library ---- */
+  let libSeg = 'playlists';
+  async function pageLibrary(pg, n){
+    REG = [];
+    const seg = `<div class="seg">${[['playlists','Плейлисти'],['albums','Альбоми'],['artists','Виконавці']].map(([k,l]) =>
+      `<button class="fchip${k === libSeg ? ' on' : ''}" data-a="seg" data-s="${k}">${l}</button>`).join('')}</div>`;
+    let h = '';
+    if (libSeg === 'playlists'){
+      const j = await spJ('/me/playlists?limit=50'); if (!live(n)) return;
+      h = `<button class="tile liked" data-a="open" data-i="${R({ kind:'liked', obj:{} })}"><div class="c">${SV.heart}</div><b>Улюблені пісні</b><span>Плейлист</span></button>` +
+        ((j && j.items) || []).filter(Boolean).map(p => tile('playlist', p, subOf('playlist', p))).join('');
+    } else if (libSeg === 'albums'){
+      const j = await spJ('/me/albums?limit=50'); if (!live(n)) return;
+      h = ((j && j.items) || []).map(x => x.album || x.item).filter(Boolean).map(a => tile('album', a, artOf(a))).join('');
+    } else {
+      const j = await spJ('/me/following?type=artist&limit=50'); if (!live(n)) return;
+      h = ((j && j.artists && j.artists.items) || []).filter(Boolean).map(a => tile('artist', a, 'Виконавець')).join('');
+    }
+    paint(seg + (h ? `<div class="grid">${h}</div>` : '<div class="lempty">Тут поки порожньо</div>'));
+  }
+
+  /* ---- playlist / album / liked page ---- */
+  async function pageColl(pg, n){
+    REG = []; pg.list = []; pg.off = 0; pg.total = null;
+    if (pg.kind === 'album'){
+      const a = await spJ('/albums/' + pg.id); if (!live(n)) return;
+      if (a){ pg.album = a; pg.img = imgBig(a) || pg.img; pg.sub = artOf(a) + (a.release_date ? ' · ' + a.release_date.slice(0, 4) : '');
+              pg.prefetch = ((a.tracks && a.tracks.items) || []).map(t => Object.assign({}, t, { album:{ id:a.id, uri:a.uri, name:a.name, images:a.images } }));
+              pg.total = a.tracks && a.tracks.total; }
+    }
+    const liked = pg.kind === 'liked';
+    const head = `<div class="chead"><div class="c${liked ? ' liked-c' : ''}" ${liked ? 'style="background:linear-gradient(135deg,#4a1cf0,#9ad3e8)"' : bgc(pg.img)}></div>
+      <b>${esc(pg.title)}</b><span>${esc(pg.sub || (liked ? 'Твої збережені пісні' : ''))}</span></div>
+      <div class="cbtns">${liked ? `<button class="sbtn" data-a="liked-shuf">Перемішати</button><button class="pbtn" data-a="liked-play" aria-label="Грати">${SV.play}</button>`
+        : `<button class="sbtn" data-a="ctx" data-u="${esc(pg.uri)}" data-s="1">Перемішати</button><button class="pbtn" data-a="ctx" data-u="${esc(pg.uri)}" aria-label="Грати">${SV.play}</button>`}</div>
+      <div id="clist"></div>`;
+    paint(head);
+    loadColl(pg, n, false);
+  }
+  async function loadColl(pg, n, more){
+    let got = [], total = pg.total;
+    if (pg.kind === 'album'){
+      if (!more && pg.prefetch){ got = pg.prefetch; }
+      else { const j = await spJ('/albums/' + pg.id + '/tracks?limit=50&offset=' + pg.off); if (!live(n)) return;
+             got = ((j && j.items) || []).map(t => Object.assign({}, t, { album:{ id:pg.id, uri:pg.uri, name:pg.title, images:pg.album && pg.album.images } })); total = j && j.total; }
+    } else if (pg.kind === 'playlist'){
+      const j = await spJ('/playlists/' + pg.id + '/items?limit=100&offset=' + pg.off); if (!live(n)) return;
+      got = ((j && j.items) || []).map(x => x.item || x.track).filter(t => t && t.uri && t.type !== 'episode'); total = j && j.total;
+    } else {
+      const j = await spJ('/me/tracks?limit=50&offset=' + pg.off); if (!live(n)) return;
+      got = ((j && j.items) || []).map(x => x.track || x.item).filter(Boolean); total = j && j.total;
+    }
+    const box = $('clist'); if (!box) return;
+    const start = pg.list.length;
+    pg.list = pg.list.concat(got); pg.off = pg.list.length; pg.total = total;
+    const ctx = pg.kind === 'liked' ? null : { uri:pg.uri, byPos:pg.kind === 'playlist' };
+    let h = got.map((t, i) => {
+      const idx = start + i;
+      const o = pg.kind === 'liked' ? { t, ctx:{ uris:pg.list.map(x => x.uri) }, idx } : { t, ctx, idx };
+      return trRow(o, pg.kind === 'album' ? (t.track_number || idx + 1) : null);
+    }).join('');
+    if (!pg.list.length) h = pg.kind === 'playlist'
+      ? '<div class="lempty">Spotify показує пісні лише з твоїх власних плейлистів. Цей можна увімкнути кнопкою ▶ угорі.</div>'
+      : '<div class="lempty">Тут поки порожньо</div>';
+    box.insertAdjacentHTML('beforeend', h);
+    if (pg.kind === 'liked') box.querySelectorAll('.tr').forEach(el => { const o = REG[+el.dataset.i]; if (o && o.ctx) o.ctx.uris = pg.list.map(x => x.uri); });
+    if (total && pg.list.length < total && got.length) box.insertAdjacentHTML('beforeend', '<button class="loadmore" data-a="more-load">Показати ще</button>');
+  }
+
+  /* ---- artist page ---- */
+  async function pageArtist(pg, n){
+    REG = [];
+    const [a, al, sr] = await Promise.all([
+      spJ('/artists/' + pg.id),
+      spJ('/artists/' + pg.id + '/albums?include_groups=album,single&limit=20'),
+      spJ('/search?q=' + encodeURIComponent('artist:"' + pg.title + '"') + '&type=track&limit=10')
+    ]);
+    if (!live(n)) return;
+    const img = (a && imgBig(a)) || pg.img;
+    const tracks = ((sr && sr.tracks && sr.tracks.items) || []).filter(t => t && t.artists && t.artists.some(x => x.id === pg.id || x.name === pg.title));
+    const albums = ((al && al.items) || []).filter(Boolean);
+    let h = `<div class="chead round"><div class="c" ${bgc(img)}></div><b>${esc(pg.title)}</b>
+      <span>${a && a.followers && a.followers.total != null ? esc(a.followers.total.toLocaleString('uk-UA')) + ' слухачів підписано' : 'Виконавець'}</span></div>
+      <div class="cbtns"><button class="sbtn" data-a="ctx" data-u="${esc(pg.uri)}" data-s="1">Перемішати</button><button class="pbtn" data-a="ctx" data-u="${esc(pg.uri)}" aria-label="Грати">${SV.play}</button></div>`;
+    if (tracks.length) h += '<div class="sec">Пісні</div>' + tracks.map(t => trRow({ t })).join('');
+    if (albums.length) h += '<div class="sec">Альбоми й сингли</div><div class="hrow">' + albums.map(x => tile('album', x, (x.release_date || '').slice(0, 4))).join('') + '</div>';
+    paint(h);
+  }
+
+  /* ---- queue page ---- */
+  async function pageQueue(pg, n){
+    REG = [];
+    const j = await spJ('/me/player/queue'); if (!live(n)) return;
+    let h = '';
+    if (j && j.currently_playing) h += '<div class="sec">Зараз грає</div>' + trRow({ t:j.currently_playing });
+    const q = ((j && j.queue) || []).filter(Boolean).slice(0, 40);
+    if (q.length) h += '<div class="sec">Далі</div>' + q.map((t, i) => trRow({ t, qpos:i + 1 })).join('');
+    paint(h || '<div class="lempty">Черга порожня. Увімкни щось у Пошуку чи Медіатеці.</div>');
+  }
+
+  /* ---- bottom sheets ---- */
+  function openSheet(html){ $('sheet').innerHTML = html; $('sheet').hidden = $('sheetBg').hidden = false; }
+  function closeSheet(){ $('sheet').hidden = $('sheetBg').hidden = true; }
+  $('sheetBg').onclick = closeSheet;
+  function trackSheet(o){
+    const t = o.t, a0 = t.artists && t.artists[0];
+    openSheet(`<div class="shh"><div class="c" ${bgc(imgOf(t))}></div><div><b>${esc(t.name)}</b><span>${esc(artOf(t))}</span></div></div>
+      <button class="shi" data-s="play">▶ Грати</button>
+      <button class="shi" data-s="queue">＋ Грати наступною</button>
+      <button class="shi" data-s="like">♡ Зберегти в улюблені</button>
+      ${t.album && t.album.id ? `<button class="shi" data-s="album">◎ Відкрити альбом «${esc(t.album.name || '')}»</button>` : ''}
+      ${a0 && a0.id ? `<button class="shi" data-s="artist">☺ Відкрити виконавця: ${esc(a0.name)}</button>` : ''}`);
+    $('sheet').onclick = e => {
+      const b = e.target.closest('[data-s]'); if (!b) return;
+      const k = b.dataset.s; closeSheet();
+      if (k === 'play') playItem(o);
+      else if (k === 'queue') addQueue(t);
+      else if (k === 'like') likeTrack(t);
+      else if (k === 'album') openObj('album', Object.assign({}, t.album, { artists:t.artists }));
+      else if (k === 'artist') openObj('artist', { id:a0.id, uri:a0.uri || 'spotify:artist:' + a0.id, name:a0.name });
+    };
+  }
+
+  /* ---- device / volume / sleep sheet ---- */
   let sleep = null;
-  $('cSleep').onclick = () => {
-    const box = $('sleepList');
-    if (!box.hidden){ box.hidden = true; return; }
-    $('devList').hidden = true; box.hidden = false;
-    box.innerHTML = [['15','15 хв'],['30','30 хв'],['60','1 год'],['track','Після цієї пісні'],['off','Вимкнути таймер']]
-      .map(([v,l]) => `<button class="chip" data-s="${v}">${l}</button>`).join('');
-    box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
-      const v = b.dataset.s; box.hidden = true;
-      if (v === 'off'){ sleep = null; toast('Таймер сну вимкнено'); }
-      else if (v === 'track'){ sleep = { track:st.id }; toast('Музика зупиниться після цієї пісні'); }
-      else { sleep = { at:Date.now() + +v * 60000 }; toast('Музика плавно стихне через ' + b.textContent); }
-      refreshCtl();
-    });
-  };
+  async function devSheet(){
+    openSheet('<div class="shl">Де грає музика</div><div id="shDev"><div class="lempty" style="padding:12px">Шукаю пристрої…</div></div>' +
+      `<div class="shl">Гучність</div><div class="shrow"><span>🔈</span><input type="range" id="shVol" min="0" max="100" value="${pstate.device && pstate.device.volume_percent != null ? pstate.device.volume_percent : 50}"${pstate.device && pstate.device.supports_volume === false ? ' disabled' : ''} aria-label="Гучність"><span>🔊</span></div>` +
+      `<div class="shl">Таймер сну${sleep ? ': ' + (sleep.track ? 'після цієї пісні' : 'через ' + Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000)) + ' хв') : ''}</div>
+       <div class="shchips">${[['15','15 хв'],['30','30 хв'],['60','1 год'],['track','Після пісні'],['off','Вимкнути']].map(([v,l]) => `<button class="chip" data-sl="${v}">${l}</button>`).join('')}</div>`);
+    let vt;
+    $('shVol').addEventListener('input', e => { const v = +e.target.value; if (pstate.device) pstate.device.volume_percent = v;
+      clearTimeout(vt); vt = setTimeout(() => { if (!DEMO) sp('PUT', '/me/player/volume?volume_percent=' + v); }, 250); });
+    $('sheet').onclick = e => {
+      const s1 = e.target.closest('[data-sl]');
+      if (s1){
+        const v = s1.dataset.sl; closeSheet();
+        if (v === 'off'){ sleep = null; toast('Таймер сну вимкнено'); }
+        else if (v === 'track'){ sleep = { track:st.id }; toast('Музика зупиниться після цієї пісні'); }
+        else { sleep = { at:Date.now() + +v * 60000 }; toast('Музика плавно стихне через ' + s1.textContent); }
+        return;
+      }
+      const d1 = e.target.closest('[data-d]');
+      if (d1){ const d = devs[+d1.dataset.d]; closeSheet(); pstate.device = d;
+        if (!DEMO) sp('PUT', '/me/player', { device_ids:[d.id], play:true }).then(r => { if (r && r.ok) toast('Музика тепер на «' + d.name + '»'); });
+        else toast('Музика тепер на «' + d.name + '»'); }
+    };
+    const j = await spJ('/me/player/devices'); const devs = (j && j.devices) || [];
+    const box = $('shDev'); if (!box) return;
+    box.innerHTML = devs.length ? devs.map((d, i) => `<button class="shi${d.is_active ? ' on' : ''}" data-d="${i}">${d.type === 'Smartphone' ? '📱' : d.type === 'Speaker' ? '🔊' : d.type === 'TV' ? '📺' : '💻'} ${esc(d.name)}${d.is_active ? ' · грає тут' : ''}</button>`).join('')
+      : '<div class="lempty" style="padding:12px">Пристроїв не видно: відкрий Spotify на телефоні, ПК чи колонці</div>';
+  }
+  $('nDev').onclick = devSheet;
   async function sleepNow(){
-    const d = pstate.device, v0 = d && d.volume_percent;
-    sleep = null; refreshCtl();
+    const d = pstate.device, v0 = d && d.volume_percent; sleep = null;
     if (!DEMO && d && d.supports_volume && v0 > 0){
       for (let i = 1; i <= 10; i++){ await sp('PUT', '/me/player/volume?volume_percent=' + Math.round(v0 * (1 - i / 10))); await new Promise(r => setTimeout(r, 2500)); }
     }
     if (st.playing) togglePlay();
     if (!DEMO && d && d.supports_volume && v0 > 0) setTimeout(() => sp('PUT', '/me/player/volume?volume_percent=' + v0), 1500);
-    toast('Добраніч 🌙');
+    toast('Добраніч');
   }
   setInterval(() => {
     if (!sleep) return;
     if (sleep.track && (st.id !== sleep.track || st.dur - curPos() < 1500)) sleepNow();
     else if (sleep.at && Date.now() >= sleep.at - 25000) sleepNow();
-    else if ($('lib').classList.contains('open')) refreshCtl();
   }, 1000);
 
-  /* ---- gestures: swipe = next/prev, double tap = like ---- */
+  /* ---- shuffle / repeat ---- */
+  $('nShuf').onclick = () => { pstate.shuffle = !pstate.shuffle; toast(pstate.shuffle ? 'Перемішування увімкнено' : 'Перемішування вимкнено'); if (!DEMO) sp('PUT', '/me/player/shuffle?state=' + pstate.shuffle); };
+  $('nRep').onclick = () => { pstate.repeat = { off:'context', context:'track', track:'off' }[pstate.repeat];
+    toast({ off:'Повтор вимкнено', context:'Повтор усього', track:'Повтор однієї пісні' }[pstate.repeat]); if (!DEMO) sp('PUT', '/me/player/repeat?state=' + pstate.repeat); };
+  $('btnSet').onclick = openPanel;
+
+  /* ---- now-playing bar refresh ---- */
+  let appT = 0;
+  function appTick(pos){
+    const now = performance.now(); if (now - appT < 250) return; appT = now;
+    const ttl = curTrack ? curTrack.name : $('title').textContent, art = curTrack ? artistsOf(curTrack) : '';
+    if ($('nTitle').textContent !== ttl){ $('nTitle').textContent = ttl; $('mTitle').textContent = ttl; $('nArtist').textContent = art; $('mArtist').textContent = art; }
+    $('nCur').textContent = fmt(pos); $('nDur').textContent = fmt(st.dur);
+    $('mIco').setAttribute('d', st.playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
+    $('nShuf').classList.toggle('on', !!pstate.shuffle);
+    $('nRep').classList.toggle('on', pstate.repeat !== 'off'); $('nRep').classList.toggle('one', pstate.repeat === 'track');
+    $('nDevName').textContent = pstate.device ? pstate.device.name : 'Пристрій';
+    $('nDev').classList.toggle('on', !!sleep);
+  }
+
+  /* ---- gestures on the visual: swipe = next/prev, double tap = like ---- */
   function gestFx(sym){ const g = $('gest'); g.textContent = sym; shake(g, 'go'); }
   let gx = 0, gy = 0, gt = 0, lastTap = 0;
-  const blockedG = e => e.target.closest && e.target.closest('#panel, #lib, #cardM, #player, #ctrl, #setup, input, button, a, textarea');
+  const blockedG = e => root.dataset.v !== 'now' || (e.target.closest && e.target.closest('#pages, #nowCtl, #tabbar, #sheet, #sheetBg, #panel, #cardM, #ctrl, #setup, input, button, a, textarea'));
   addEventListener('touchstart', e => { if (blockedG(e) || e.touches.length > 1) return; const t = e.touches[0]; gx = t.clientX; gy = t.clientY; gt = Date.now(); }, { passive:true });
   addEventListener('touchend', e => {
     if (blockedG(e) || !gt) return;
@@ -1903,6 +2262,8 @@
     }
   }, { passive:true });
   addEventListener('dblclick', e => { if (blockedG(e) || matchMedia('(pointer:coarse)').matches) return; if (!liked) toggleLike(); gestFx('❤️'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('sheet').hidden) closeSheet(); else if (view !== 'now'){ if (stacks[view].length > 1) back(); else setView('now'); } } });
+
 
   /* ================= ANIMATION LOOP ================= */
   const fmt = ms => { const s = Math.max(0, ms/1000|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); };
@@ -1916,7 +2277,7 @@
       const pos = curPos();
       $('fill').style.width = (pos / st.dur * 100).toFixed(2) + '%';
       $('tCur').textContent = fmt(pos);
-      playerTick(pos);
+      playerTick(pos); appTick(pos);
       if (cfg.credits === 'on' && !credShown && st.playing && st.dur > 30000 && st.dur - pos < 13000 && st.dur - pos > 5000 &&
           (!lines.length || !synced || pos + offset > lines[lines.length - 1].t + 2500)) showCredits(st.dur - pos);
       if (lines.length){
@@ -1938,7 +2299,7 @@
   /* ================= UI ================= */
   let uiTimer;
   function pokeUI(){ document.body.classList.add('ui'); clearTimeout(uiTimer);
-    uiTimer = setTimeout(()=>{ if (!$('panel').classList.contains('open')) document.body.classList.remove('ui'); }, 3500); }
+    uiTimer = setTimeout(()=>{ if (!$('panel').classList.contains('open') && root.dataset.v === 'now' && $('sheet').hidden) document.body.classList.remove('ui'); }, 4000); }
   ['mousemove','touchstart','click'].forEach(e => addEventListener(e, pokeUI, {passive:true}));
 
   $('btnFs').onclick = () => {
@@ -1984,7 +2345,7 @@
       'Ранок прийде білий, як сніг','Але зараз тільки ми і ніч','',
       'І ми летимо крізь неон!','Серце б\'ється, як зірки'];
     const tracks = [
-      { title:'Демо-пісня', lyr:txt, dur:2000 + txt.length*3200 + 3000 },
+      { title:'Летимо крізь неон', lyr:txt, dur:2000 + txt.length*3200 + 3000 },
       { title:'Демо-інструментал', lyr:null, dur:14000 }
     ];
     let ti = 0;
@@ -1996,6 +2357,7 @@
       st = { id:'demo' + i, progress:0, at:performance.now(), playing:true, dur:T.dur };
       document.body.classList.remove('paused', 'chorus');
       curTrack = { id:st.id, name:T.title, artists:[{ name:'Демо-виконавець' }], album:{ name:'Демо-альбом', release_date:'2026' } };
+      setTitleWords(T.title);
       credShown = false; $('credits').classList.remove('go'); liked = false; $('pLike').classList.remove('on');
       intro();
       $('title').textContent = T.title;
