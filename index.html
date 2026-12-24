@@ -418,7 +418,7 @@
   :root[data-rec=on] #nowCtl, :root[data-rec=on] #tabbar, :root[data-rec=on] #mini, :root[data-rec=on] #ctrl, :root[data-rec=on] #toast,
   :root[data-rec=on] #devPill, :root[data-rec=on] #pages, :root[data-rec=on] #saver, :root[data-rec=on] #player, :root[data-rec=on] #ytTap { display:none !important; }
   :root[data-rec=on] #stage { transform:none !important; }
-  :root[data-rec=on] #app { box-sizing:border-box; padding:calc(env(safe-area-inset-top) + 11vh) 14vw 24vh 4vw; }
+  :root[data-rec=on] #app { box-sizing:border-box; padding:calc(env(safe-area-inset-top) + 11vh) 9vw 24vh 9vw; }
   :root[data-rec=on] #side { padding:0 0 2vh !important; }
   :root[data-rec=on] body { cursor:none; }
   #recBar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 10px); transform:translateX(-50%); z-index:40; display:none; gap:4px;
@@ -985,7 +985,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-j';
+  const BUILD = '2026-12-24-k';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2359,8 +2359,8 @@
   const vs = { mode:'card', len:'15', end:15000, sty:null, start:0, raf:0, rec:null, blob:null, url:null, ext:'mp4', clip:null, recording:false };
   const VW = 720, VH = 1280, SC = 1.5;
   // TikTok / Reels safe zone: tabs on top, like/comment buttons on the right, caption + sound name at the bottom
-  const SAFE = { top:150, bottom:380, right:130, left:50 };
-  const CX = (SAFE.left + VW - SAFE.right) / 2, TY = 610;
+  const SAFE = { top:150, bottom:380, right:130, left:66 };
+  const CX = VW / 2, TY = 610, TXTW = VW - 2 * 70;   // lyrics centred on screen, cover/title kept off the left edge
   const ease = { out:t => 1 - Math.pow(1 - t, 3), expo:t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
     back:t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, io:t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 };
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -2473,9 +2473,9 @@
       } else if (sty === 'classic'){
         const fs = 50; x.font = vidFont(fs); const spc = x.measureText(' ').width;
         words.forEach(wd => wd.w = x.measureText(wd.txt).width);
-        o.rows = wrapWords(x, words, VW - SAFE.left - SAFE.right - 20, spc); o.fs = fs; o.spc = spc; o.h = o.rows.length * fs * 1.18 + 34;
+        o.rows = wrapWords(x, words, TXTW, spc); o.fs = fs; o.spc = spc; o.h = o.rows.length * fs * 1.18 + 34;
       } else {
-        const maxW = VW - SAFE.left - SAFE.right - 20; let fs = 80, rows;
+        const maxW = TXTW; let fs = 80, rows;
         for (; fs >= 34; fs -= 3){
           x.font = vidFont(fs); const spc = x.measureText(' ').width;
           words.forEach(wd => wd.w = x.measureText(wd.txt).width);
