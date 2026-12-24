@@ -404,7 +404,26 @@
   a.chip { border-radius:999px; }
   .chip.vrecb { background:#ff2d55; color:#fff; padding:12px 22px; }
   .chip.vrecb:disabled { opacity:.5; }
-  #cardM { background:rgba(0,0,0,.9) !important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); overflow-y:auto; }
+  #cardM { background:rgba(0,0,0,.9) !important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); overflow-y:auto;
+    align-items:flex-start !important; padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 24px) !important; }
+  #cardM .cm { max-height:none; margin:auto 0; }
+  .recbig { background:linear-gradient(135deg,#ff2d55,#ff7a45) !important; color:#fff !important; padding:14px 22px !important; font-size:16px !important; }
+  /* ===== screen-record mode: the real app, clean, inside TikTok's safe zone ===== */
+  :root[data-rec=on] #nowCtl, :root[data-rec=on] #tabbar, :root[data-rec=on] #mini, :root[data-rec=on] #ctrl, :root[data-rec=on] #toast,
+  :root[data-rec=on] #devPill, :root[data-rec=on] #pages, :root[data-rec=on] #saver, :root[data-rec=on] #player, :root[data-rec=on] #ytTap { display:none !important; }
+  :root[data-rec=on] #stage { transform:none !important; }
+  :root[data-rec=on] #app { box-sizing:border-box; padding:calc(env(safe-area-inset-top) + 11vh) 14vw 24vh 4vw; }
+  :root[data-rec=on] #side { padding:0 0 2vh !important; }
+  :root[data-rec=on] body { cursor:none; }
+  #recExit { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); transform:translateX(-50%); z-index:40; background:rgba(20,20,24,.92);
+    color:#fff; border:1px solid rgba(255,255,255,.15); padding:14px 22px; font-size:15px; display:none; gap:10px; cursor:pointer; }
+  :root[data-rec=on] #recExit.on { display:flex; }
+  #recHelp { position:fixed; inset:0; z-index:41; display:none; place-items:center; background:rgba(0,0,0,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    padding:24px; font:600 17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; color:#fff; text-align:center; }
+  #recHelp.on { display:grid; }
+  #recHelp .rhb { max-width:420px; display:flex; flex-direction:column; gap:14px; align-items:center; }
+  #recHelp b { font-size:22px; } #recHelp small { opacity:.65; font-weight:500; font-size:14px; }
+  #recHelp .chips { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   @media (max-height:720px){ #vidCv, #vidOut { height:50vh; } }
   /* idle helper */
   #devPill { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 14px); transform:translateX(-50%); z-index:12; background:var(--ui); color:#000;
@@ -890,6 +909,10 @@
 </section>
 <div id="gest"></div>
 <button id="devPill" hidden></button>
+<button id="recExit">✕ Вийти з режиму запису</button>
+<div id="recHelp"><div class="rhb"><b>Режим запису</b><div id="recHelpT"></div>
+  <div class="chips"><button class="chip sel" id="recGo">Зрозумів</button><button class="chip" id="recTab" hidden>● Записати вкладку</button></div>
+  <small>Кнопки зникли, текст стоїть у безпечній зоні TikTok. Тап по екрану покаже кнопку виходу.</small></div></div>
 <div id="saver" hidden><div class="svbg"></div><div class="svin"><div class="svclock" id="svClock">00:00</div><div class="svdate" id="svDate"></div>
   <div class="svtr"><div class="svc"></div><div><b id="svT"></b><span id="svA"></span></div></div></div></div>
 <div id="sheetBg" hidden></div>
@@ -901,6 +924,7 @@
     <div id="vidRec" hidden><b id="vidRecT">Записую…</b><div class="vbar"><i id="vidRecBar"></i></div><span>Не закривай і не згортай сторінку</span></div></div>
   <div class="chips"><button class="chip" id="cPrev">← Рядок</button><button class="chip" id="cNext">Рядок →</button></div>
   <div id="vidCtl" hidden>
+    <div class="chips"><button class="chip recbig" id="vRecApp">🎥 Записати як у застосунку (з усіма ефектами)</button></div>
     <div class="vrow"><span class="vlab">Початок</span><b id="vStartT">0:00</b><span class="vline" id="vStartL"></span></div>
     <input type="range" id="vStart" min="0" max="180" step="0.1" value="0">
     <div class="chips"><button class="chip" id="vZero">⏮ З початку</button><button class="chip" id="vM1">−1 с</button><button class="chip" id="vP1">+1 с</button><button class="chip" id="vNow">Звідси, що грає</button></div>
@@ -937,7 +961,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-b';
+  const BUILD = '2026-12-24-c';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2466,8 +2490,10 @@
       if (cur && !(quiet && qa >= 1)){
         const fadeOut = quiet ? 1 - qa : 1;
         x.save(); x.globalAlpha = fadeOut;
-        if (prev && T - cur.start < 380) vidLine(x, prev, T, clamp01((T - cur.start) / 380));
-        vidLine(x, cur, T, 0); x.restore();
+        const sw = T - cur.start;
+        if (prev && sw < 180) vidLine(x, prev, T, clamp01(sw / 180));
+        if (!prev || sw >= 120){ x.globalAlpha *= prev ? clamp01((sw - 120) / 120) : 1; vidLine(x, cur, T, 0); }
+        x.restore();
       }
       if (qa > 0) vidIntro(x, T, qa, nextL);
       x.globalAlpha = 1 - qa; vidFooter(x, tm); x.globalAlpha = 1;
@@ -2643,6 +2669,48 @@
   };
   function vidRecStop(){ if (!vs.recording) return; vs.recording = false; try { vs.rec.stop(); } catch(e){} }
 
+  /* ================= SCREEN-RECORD MODE ================= */
+  const recm = { on:false, t:0, stream:null, rec:null };
+  function recEnter(){
+    $('cardM').hidden = true; vidStop(); closeSheet && !$('sheet').hidden && closeSheet();
+    $('panel').classList.remove('open'); if (typeof setView === 'function' && view !== 'now') setView('now');
+    document.body.classList.remove('ui'); root.dataset.rec = 'on'; recm.on = true;
+    const tabOk = IS_DESK && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder;
+    $('recHelpT').innerHTML = IS_DESK
+      ? 'Найкраще вийде з телефона. На ПК зроби вікно вузьким і вертикальним, а тоді натисни «Записати вкладку» і в вікні вибору дозволь цю вкладку. Щоб зупинити, тапни по екрану → «Вийти».'
+      : '1. Відкрий <b style="font-size:inherit">Пункт керування</b> (свайп з правого верхнього кута).<br>2. Натисни кнопку <b style="font-size:inherit">запису екрана ⏺</b> і повернись сюди.<br>3. Увімкни пісню з потрібного моменту.<br>4. Зупини запис і обріж початок у «Фото».';
+    $('recTab').hidden = !tabOk; $('recHelp').classList.add('on');
+  }
+  function recLeave(){
+    if (recm.rec && recm.rec.state !== 'inactive'){ try { recm.rec.stop(); } catch(e){} return; }
+    root.dataset.rec = ''; recm.on = false; $('recExit').classList.remove('on'); $('recHelp').classList.remove('on');
+  }
+  $('vRecApp').onclick = recEnter;
+  $('recGo').onclick = () => $('recHelp').classList.remove('on');
+  $('recExit').onclick = e => { e.stopPropagation(); recLeave(); };
+  function recPoke(){ if (!recm.on || $('recHelp').classList.contains('on')) return; $('recExit').classList.add('on'); clearTimeout(recm.t); recm.t = setTimeout(() => $('recExit').classList.remove('on'), 2600); }
+  addEventListener('pointerup', e => { if (recm.on && !e.target.closest('#recExit, #recHelp')) recPoke(); }, true);
+  addEventListener('keydown', e => { if (recm.on && e.key === 'Escape') recLeave(); });
+  // desktop: record this tab directly
+  $('recTab').onclick = async () => {
+    let stream;
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:true, preferCurrentTab:true, selfBrowserSurface:'include' }); }
+    catch(e){ toast('Запис скасовано'); return; }
+    $('recHelp').classList.remove('on');
+    const mime = pickMime() || '';
+    let rec; try { rec = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:10000000 } : undefined); } catch(e){ rec = new MediaRecorder(stream); }
+    const chunks = []; recm.rec = rec; recm.stream = stream;
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); recm.rec = null;
+      const blob = new Blob(chunks, { type:rec.mimeType || 'video/webm' }), url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'daily-song.' + (/mp4/.test(blob.type) ? 'mp4' : 'webm'); document.body.appendChild(a); a.click(); a.remove();
+      recLeave(); setTimeout(() => toast('Відео збережено в «Завантаження»'), 300);
+    };
+    stream.getVideoTracks()[0].addEventListener('ended', () => { if (rec.state !== 'inactive') rec.stop(); });
+    rec.start(500);
+  };
+
   /* ================= PAUSE SCREENSAVER ================= */
   let pausedSince = 0, saverOn = false;
   function saverShow(){
@@ -2667,7 +2735,7 @@
     if (saverOn){ saverTick(); if (st.playing) saverHide(); return; }
     if (st.playing || !curTrack){ pausedSince = 0; return; }
     if (!pausedSince){ pausedSince = Date.now(); return; }
-    const busy = view !== 'now' || !$('cardM').hidden || !$('sheet').hidden || $('panel').classList.contains('open');
+    const busy = recm.on || view !== 'now' || !$('cardM').hidden || !$('sheet').hidden || $('panel').classList.contains('open');
     if (cfg.saver !== 'off' && !busy && Date.now() - pausedSince > 60000) saverShow();
   }, 2000);
 
@@ -3300,6 +3368,7 @@
   let tapT = null, lastClick = 0;
   addEventListener('mousemove', e => { if (!matchMedia('(pointer:coarse)').matches) pokeUI(); }, { passive:true });
   function toggleUI(){
+    if (root.dataset.rec === 'on') return;
     if (document.body.classList.contains('ui')){ clearTimeout(uiTimer); document.body.classList.remove('ui'); }
     else pokeUI();
   }
