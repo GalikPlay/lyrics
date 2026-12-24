@@ -579,6 +579,7 @@
   .line.active { opacity:1; transform:scale(1); filter:none !important; text-shadow:0 0 30px color-mix(in srgb, var(--ac) 60%, transparent); }
   .line.past { opacity:.18; }
   .line.gap { letter-spacing:.3em; }
+  .line { overflow-wrap:break-word; hyphens:auto; -webkit-hyphens:auto; }
   .plain .line { opacity:.85; transform:none; }
 
   /* ---------- one-line modes ---------- */
@@ -971,7 +972,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-d';
+  const BUILD = '2026-12-24-e';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -1617,6 +1618,7 @@
       if (lines[j]){ const nx = document.createElement('div'); nx.className = 'nx'; nx.textContent = lines[j].text; sl.appendChild(nx); }
     }
     wrap.appendChild(sl);
+    fitSl(sl);
     if (hit){
       shake(wrap, 'hit');
       if (cfg.mode === 'edit'){
@@ -1624,6 +1626,23 @@
       }
     }
   }
+
+  // a long word must never be cut off: shrink this one line until its widest word (and the whole line) fits
+  function fitSl(sl){
+    if (!sl || !sl.isConnected) return;
+    sl.style.fontSize = '';
+    const wrap = $('single'), cs = getComputedStyle(wrap);
+    const aw = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (aw <= 0 || ah <= 0) return;
+    let maxW = 0; sl.querySelectorAll('.w').forEach(w => { maxW = Math.max(maxW, w.scrollWidth); });
+    let f = 1;
+    if (maxW > aw) f = aw / maxW * .96;
+    if (sl.scrollHeight * f > ah) f = Math.min(f, ah / sl.scrollHeight * .96);
+    if (f < 1) sl.style.fontSize = (parseFloat(getComputedStyle(sl).fontSize) * f).toFixed(1) + 'px';
+  }
+  addEventListener('resize', () => { clearTimeout(fitSl.t); fitSl.t = setTimeout(() => fitSl($('single').querySelector('.sl:not(.out)')), 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitSl($('single').querySelector('.sl:not(.out)')));
 
   function reveal(idx, t){
     const L = lines[idx];
