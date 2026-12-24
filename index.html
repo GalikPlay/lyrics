@@ -59,10 +59,11 @@
     background:radial-gradient(ellipse at 60% 50%, var(--tc,#fff) 0%, transparent 70%); mix-blend-mode:screen; }
   #tint.on { opacity:.5; transition:opacity .12s; }
   #wx { display:block !important; width:100%; height:100%; }
-  #ytBox { overflow:hidden; }
+  #ytBox { overflow:hidden; opacity:0; transition:opacity .9s ease; }
+  #ytBox.ok { opacity:1; }
   #ytBox iframe { position:absolute; top:50%; left:50%; width:max(100vw,177.78vh); height:max(100vh,56.25vw);
-    transform:translate(-50%,-50%) scale(1.3); pointer-events:none; border:0; filter:blur(var(--ytb,4px)); }
-  [data-bg=yt] #bgCover, [data-bg=yt] #ytBox.ok { display:block; }
+    transform:translate(-50%,-50%) scale(1.45); pointer-events:none; border:0; filter:blur(var(--ytb,4px)); }
+  [data-bg=yt] #bgCover, [data-bg=yt] #ytBox { display:block; }
   [data-bg=yt] #stage { text-shadow:0 2px 14px rgba(0,0,0,.75); }
   #bgCover { transform:scale(calc(1.2 + var(--kick,0) * .06)); }
   #blobs, #bgGrad, #bgImg, #ytBox { transform:scale(calc(1 + var(--kick,0) * .04)); }
@@ -979,7 +980,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-g';
+  const BUILD = '2026-12-24-h';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2028,7 +2029,7 @@
     ytPlay(v);
   }
   async function ytPlay(v){
-    yt.vid = v; $('ytBox').classList.remove('ok');
+    yt.vid = v; yt.shown = false; $('ytBox').classList.remove('ok');
     try { await ytLoadApi(); }
     catch(e){ toast(DEMO ? 'Кліп тут не покажеться, але працюватиме на твоєму сайті' : 'Не вдалося завантажити YouTube'); return; }
     const off = (ytMap[st.id] && ytMap[st.id].off) || 0;
@@ -2037,9 +2038,18 @@
       yt.player = new YT.Player('ytPlayer', { videoId:v,
         playerVars:{ autoplay:1, mute:1, controls:0, disablekb:1, modestbranding:1, playsinline:1, rel:0, iv_load_policy:3, fs:0, start:Math.floor(start) },
         events:{ onReady:e => { e.target.mute(); e.target.playVideo(); ytNudge(); },
-                 onStateChange:e => { if (e.data === 1){ $('ytBox').classList.add('ok'); $('ytTap').hidden = true; } },
+                 onStateChange:e => ytState(e.data),
                  onError:e => ytError(e.data) } });
     } else { try { yt.player.loadVideoById({ videoId:v, startSeconds:start }); yt.player.mute(); ytNudge(); } catch(e){} }
+  }
+  function ytState(s){
+    clearTimeout(ytState.t);
+    if (s === 1){
+      // YouTube flashes its play button / title for a moment after starting: wait it out, then fade the clip in
+      ytState.t = setTimeout(() => { try { if (yt.player.getPlayerState() === 1 && cfg.bg === 'yt' && yt.vid) $('ytBox').classList.add('ok'); } catch(e){} }, yt.shown ? 500 : 1800);
+      yt.shown = true;
+    } else if (s === 2 || s === 0 || s === -1 || s === 5){ $('ytBox').classList.remove('ok'); }
+    else if (s === 3){ ytState.t = setTimeout(() => { try { if (yt.player.getPlayerState() === 3) $('ytBox').classList.remove('ok'); } catch(e){} }, 700); }
   }
   // iPhone sometimes refuses to start a video by itself: then one tap on the button starts it
   function ytNudge(){
