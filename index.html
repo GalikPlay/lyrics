@@ -389,7 +389,13 @@
   .cmtabs { display:flex; gap:8px; }
   .cmview { position:relative; display:grid; place-items:center; }
   #vidCv, #vidOut { height:min(58vh,560px); aspect-ratio:9/16; width:auto; max-width:90vw; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.6); background:#111; }
-  #vidCv[hidden], #vidOut[hidden], #vidRec[hidden], #vidLen[hidden], #vidGo[hidden] { display:none; }
+  #vidCv[hidden], #vidOut[hidden], #vidRec[hidden], #vidCtl[hidden], #vidGo[hidden] { display:none; }
+  #vidCtl { width:min(560px,92vw); display:flex; flex-direction:column; gap:8px; }
+  .vrow { display:flex; align-items:baseline; gap:10px; font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; }
+  .vlab { opacity:.6; } .vrow b { font-variant-numeric:tabular-nums; }
+  .vline { flex:1; opacity:.55; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #vStart { width:100%; accent-color:var(--ui); height:28px; }
+  #vidCtl .chips { justify-content:flex-start; }
   #vidRec { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:min(80%,300px); background:rgba(0,0,0,.72); border-radius:14px;
     padding:12px 14px; text-align:center; font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
   #vidRec span { display:block; font-size:12px; opacity:.6; margin-top:6px; font-weight:500; }
@@ -894,7 +900,15 @@
   <div class="cmview"><img id="cardImg" alt="Картка з рядком пісні"><canvas id="vidCv" width="720" height="1280" hidden></canvas><video id="vidOut" playsinline muted loop autoplay hidden></video>
     <div id="vidRec" hidden><b id="vidRecT">Записую…</b><div class="vbar"><i id="vidRecBar"></i></div><span>Не закривай і не згортай сторінку</span></div></div>
   <div class="chips"><button class="chip" id="cPrev">← Рядок</button><button class="chip" id="cNext">Рядок →</button></div>
-  <div class="chips" id="vidLen" hidden><button class="chip" data-vl="line">Цей рядок</button><button class="chip sel" data-vl="15">15 с</button><button class="chip" data-vl="30">30 с</button><button class="chip" data-vl="60">1 хв</button></div>
+  <div id="vidCtl" hidden>
+    <div class="vrow"><span class="vlab">Початок</span><b id="vStartT">0:00</b><span class="vline" id="vStartL"></span></div>
+    <input type="range" id="vStart" min="0" max="180" step="0.1" value="0">
+    <div class="chips"><button class="chip" id="vZero">⏮ З початку</button><button class="chip" id="vM1">−1 с</button><button class="chip" id="vP1">+1 с</button><button class="chip" id="vNow">Звідси, що грає</button></div>
+    <div class="vrow"><span class="vlab">Довжина</span></div>
+    <div class="chips" id="vidLen"><button class="chip" data-vl="10">10 с</button><button class="chip sel" data-vl="15">15 с</button><button class="chip" data-vl="30">30 с</button><button class="chip" data-vl="60">1 хв</button></div>
+    <div class="vrow"><span class="vlab">Стиль тексту</span></div>
+    <div class="chips" id="vidSty"></div>
+  </div>
   <div class="chips" id="vidGo" hidden><button class="chip vrecb" id="vRec">● Записати відео</button></div>
   <div class="chips" id="cOut"><button class="chip sel" id="cShare">Поділитися</button><a class="chip" id="cDl" download="lyrics-card.png" href="#">Завантажити</a><button class="chip" id="cClose">Закрити</button></div>
   <p class="note" id="cNote">На iPad можна також натиснути й потримати картинку → «Додати в Фото».</p>
@@ -923,7 +937,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-20-b';
+  const BUILD = '2026-12-24-a';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2189,7 +2203,7 @@
   function stepCard(dir){
     let j = cardIdx + dir;
     while (lines[j] && lines[j].gap) j += dir;
-    if (lines[j]){ cardIdx = j; if (vs.mode === 'video') vidPrep(); else drawCard(); }
+    if (lines[j]){ cardIdx = j; if (vs.mode === 'video') vidSetStart(lineStart(j) - 400); else drawCard(); }
   }
   function openCard(){
     cardIdx = activeIdx >= 0 && lines[activeIdx] && !lines[activeIdx].gap ? activeIdx : lines.findIndex(l => !l.gap);
@@ -2255,7 +2269,7 @@
     try {
       if (vs.mode === 'video'){
         if (!vs.blob){ toast('Спершу натисни «Записати відео»'); return; }
-        const vf = new File([vs.blob], 'spotify-neo.' + vs.ext, { type:vs.blob.type || 'video/mp4' });
+        const vf = new File([vs.blob], 'daily-song.' + vs.ext, { type:vs.blob.type || 'video/mp4' });
         if (navigator.canShare && navigator.canShare({ files:[vf] })) await navigator.share({ files:[vf] });
         else toast('Поділитися звідси не вийде: натисни «Завантажити»');
         return;
@@ -2267,75 +2281,123 @@
   };
 
   /* ================= VIDEO STUDIO (TikTok / Reels / Stories) ================= */
-  const vs = { mode:'card', len:'15', raf:0, rec:null, blob:null, url:null, ext:'mp4', clip:null, t0:0, recording:false };
+  const vs = { mode:'card', len:'15', sty:null, start:0, raf:0, rec:null, blob:null, url:null, ext:'mp4', clip:null, recording:false };
   const VW = 720, VH = 1280;
-  const ease = { out:t => 1 - Math.pow(1 - t, 3), expo:t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), back:t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
+  const ease = { out:t => 1 - Math.pow(1 - t, 3), expo:t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+    back:t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, io:t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 };
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const fmtT = ms => { const s0 = Math.max(0, Math.round(ms / 100) / 10); const m = Math.floor(s0 / 60), sc = s0 - m * 60; return m + ':' + (sc < 10 ? '0' : '') + sc.toFixed(1).replace(/\.0$/, ''); };
+  const lineStart = i => synced ? lines[i].t : i * (st.dur / Math.max(1, lines.length));
+  const lineEnd = i => { let j = i + 1; return lines[j] ? lineStart(j) : lineStart(i) + 4000; };
+  function lineAt(ms){ let k = -1; for (let i = 0; i < lines.length; i++){ if (lineStart(i) <= ms) k = i; else break; } return k; }
+
   function cardTab(m){
     vs.mode = m;
     $('tCard').classList.toggle('sel', m === 'card'); $('tVid').classList.toggle('sel', m === 'video');
     const v = m === 'video';
-    $('cardImg').hidden = v; $('vidLen').hidden = !v; $('vidGo').hidden = !v;
-    $('cNote').textContent = v ? 'Відео без звуку: Spotify не дає записувати музику. У TikTok чи Instagram додай цю пісню з їхньої бібліотеки з того ж моменту, і слова збіжуться.'
+    $('cardImg').hidden = v; $('vidCtl').hidden = !v; $('vidGo').hidden = !v;
+    
+    $('cNote').textContent = v ? 'Відео без звуку: Spotify не дає записувати музику. У TikTok чи Instagram додай цю пісню з того ж моменту (час початку вказаний вгорі), і слова збіжуться.'
                                : 'На iPad можна також натиснути й потримати картинку → «Додати в Фото».';
-    if (v) vidPrep(); else { vidStop(); $('vidCv').hidden = $('vidOut').hidden = true; $('cDl').download = 'lyrics-card.png'; drawCard(); }
+    if (v){
+      if (!vs.sty) vs.sty = cfg.mode;
+      $('vidSty').innerHTML = MODES.map(([k, l]) => `<button class="chip${k === vs.sty ? ' sel' : ''}" data-vs="${k}">${l}</button>`).join('');
+      $('vStart').max = Math.max(10, (st.dur || 180000) / 1000).toFixed(1);
+      const li = cardIdx >= 0 && lines[cardIdx] ? cardIdx : 0;
+      vidSetStart(lines[li] ? lineStart(li) - 400 : 0);
+    } else { vidStop(); $('vidCv').hidden = $('vidOut').hidden = true; $('cDl').download = 'lyrics-card.png'; drawCard(); }
   }
   $('tCard').onclick = () => cardTab('card'); $('tVid').onclick = () => cardTab('video');
+  function vidSetStart(ms, soft){
+    ms = Math.max(0, Math.min(ms, (st.dur || 1e9) - 2000));
+    vs.start = ms; $('vStart').value = (ms / 1000).toFixed(1); $('vStartT').textContent = fmtT(ms);
+    const li = lineAt(ms + 400); const L = lines[li];
+    $('vStartL').textContent = ms < (lines[0] ? lineStart(0) : 0) - 200 ? '♪ вступ' : L ? '«' + L.text + '»' : '';
+    clearTimeout(vidSetStart.t);
+    if (soft) vidSetStart.t = setTimeout(vidPrep, 220); else vidPrep();
+  }
+  $('vStart').oninput = e => vidSetStart(+e.target.value * 1000, true);
+  $('vZero').onclick = () => vidSetStart(0);
+  $('vM1').onclick = () => vidSetStart(vs.start - 1000);
+  $('vP1').onclick = () => vidSetStart(vs.start + 1000);
+  $('vNow').onclick = () => vidSetStart((typeof curPos === 'function' ? curPos() : st.progress) - 300);
   $('vidLen').onclick = e => { const b = e.target.closest('[data-vl]'); if (!b || vs.recording) return; vs.len = b.dataset.vl;
     $('vidLen').querySelectorAll('[data-vl]').forEach(x => x.classList.toggle('sel', x === b)); vidPrep(); };
+  $('vidSty').onclick = e => { const b = e.target.closest('[data-vs]'); if (!b || vs.recording) return; vs.sty = b.dataset.vs;
+    $('vidSty').querySelectorAll('[data-vs]').forEach(x => x.classList.toggle('sel', x === b)); vidPrep(); };
 
-  const lineStart = i => synced ? lines[i].t : i * (st.dur / Math.max(1, lines.length));
-  const lineEnd = i => { let j = i + 1; return lines[j] ? lineStart(j) : lineStart(i) + 4000; };
   function resolveColor(v){ const d = document.createElement('i'); d.style.color = v; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }
-  function vidFont(fs){ return `800 ${fs}px "${cfg.font}", -apple-system, "Segoe UI", sans-serif`; }
+  function vidFont(fs, w){ return `${w || 800} ${fs}px "${cfg.font}", -apple-system, "Segoe UI", sans-serif`; }
+  const SYS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  function wrapWords(x, words, maxW, spc){
+    const rows = []; let row = [], w = 0;
+    for (const wd of words){ if (row.length && w + spc + wd.w > maxW){ rows.push(row); row = [wd]; w = wd.w; } else { w += (row.length ? spc : 0) + wd.w; row.push(wd); } }
+    if (row.length) rows.push(row); return rows;
+  }
+  function mkWords(ln, i, tf){
+    if (!ln.wts) prepWords(ln);
+    const { ts } = wordTimes(ln, lineStart(i), lineEnd(i));
+    const flags = tf ? titleFlags(ln.words) : ln.words.map(() => false);
+    return ln.words.map((w, k) => {
+      const txt = cfg.upper === 'on' ? w.toUpperCase() : w;
+      let seed = 0; for (const ch of w + k + i) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+      const rnd = n => (((seed = (seed * 1103515245 + 12345) | 0) >>> 8) % 1000) / 1000 * n;
+      return { txt, t:ts[k], kw:cfg.smart !== 'off' ? kwInfo(w) : null, tw:flags[k], dx:rnd(260) - 130, dy:rnd(200) - 100, r:rnd(40) - 20 };
+    });
+  }
 
   async function vidPrep(){
     if (vs.recording) return;
     vidStop(true);
     if (vs.url){ URL.revokeObjectURL(vs.url); vs.url = null; } vs.blob = null;
     $('vidOut').hidden = true; $('vidCv').hidden = false; $('cDl').removeAttribute('href');
-    const si = Math.max(0, cardIdx);
-    if (!lines[si]){ toast('Для відео потрібен текст пісні'); return; }
-    const t0 = lineStart(si) - 350;
-    let len = vs.len === 'line' ? lineEnd(si) - t0 + 700 : +vs.len * 1000;
-    if (st.dur > 1000) len = Math.min(len, st.dur - Math.max(0, t0));
+    $('vRec').textContent = '● Записати відео';
+    const t0 = Math.max(0, vs.start);
+    let len = +vs.len * 1000;
+    if (st.dur > 1000) len = Math.min(len, st.dur - t0);
     len = Math.max(2500, len);
-    const tf = cfg.titleFx !== 'off';
+    const sty = vs.sty || cfg.mode, tf = cfg.titleFx !== 'off';
     const cv = $('vidCv'), x = cv.getContext('2d');
     try { await document.fonts.load(`800 60px "${cfg.font}"`); } catch(e){}
-    // lines inside the clip, with word timings and layout
+    // lines touching the clip (including the one already playing at the start)
     const L = [];
-    for (let i = si; i < lines.length; i++){
-      const st0 = lineStart(i); if (st0 > t0 + len) break;
+    let from = Math.max(0, lineAt(t0)); if (sty === 'chat' || sty === 'classic') from = Math.max(0, from - 8);
+    for (let i = from; i < lines.length; i++){
+      const st0 = lineStart(i); if (st0 > t0 + len + 200) break;
       const ln = lines[i]; if (ln.gap) continue;
-      if (!ln.wts) prepWords(ln);
-      const { ts } = wordTimes(ln, st0, lineEnd(i));
-      const flags = tf ? titleFlags(ln.words) : ln.words.map(() => false);
-      const words = ln.words.map((w, k) => {
-        const txt = cfg.upper === 'on' ? w.toUpperCase() : w;
-        const kw = cfg.smart !== 'off' ? kwInfo(w) : null;
-        let seed = 0; for (const ch of w + k) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
-        const rnd = n => (((seed = (seed * 1103515245 + 12345) | 0) >>> 8) % 1000) / 1000 * n;
-        return { txt, t:ts[k], kw, tw:flags[k], dx:rnd(260) - 130, dy:rnd(200) - 100, r:rnd(40) - 20 };
-      });
-      // fit: up to 4 rows
-      const maxW = VW - 110; let fs = 84, rows;
-      for (; fs >= 34; fs -= 3){
-        x.font = vidFont(fs); const spc = x.measureText(' ').width; rows = []; let row = [], w = 0;
-        for (const wd of words){ wd.w = x.measureText(wd.txt).width; if (row.length && w + spc + wd.w > maxW){ rows.push(row); row = [wd]; w = wd.w; } else { w += (row.length ? spc : 0) + wd.w; row.push(wd); } }
-        if (row.length) rows.push(row);
-        if (rows.length <= 4 && words.every(wd => wd.w <= maxW)) break;
+      const words = mkWords(ln, i, tf);
+      const o = { i, start:st0, end:lineEnd(i), words, side:!!ln.side, accent:!!ln.accent };
+      if (sty === 'chat'){
+        x.font = `600 36px ${SYS}`; const spc = x.measureText(' ').width;
+        words.forEach(wd => wd.w = x.measureText(wd.txt).width);
+        o.rows = wrapWords(x, words, VW * .66, spc); o.spc = spc;
+        o.bw = Math.max(...o.rows.map(r => r.reduce((a, wd) => a + wd.w, 0) + spc * (r.length - 1))) + 52;
+        o.bh = o.rows.length * 46 + 30;
+      } else if (sty === 'classic'){
+        const fs = 50; x.font = vidFont(fs); const spc = x.measureText(' ').width;
+        words.forEach(wd => wd.w = x.measureText(wd.txt).width);
+        o.rows = wrapWords(x, words, VW - 120, spc); o.fs = fs; o.spc = spc; o.h = o.rows.length * fs * 1.18 + 34;
+      } else {
+        const maxW = VW - 110; let fs = 84, rows;
+        for (; fs >= 34; fs -= 3){
+          x.font = vidFont(fs); const spc = x.measureText(' ').width;
+          words.forEach(wd => wd.w = x.measureText(wd.txt).width);
+          rows = wrapWords(x, words, maxW, spc);
+          if (rows.length <= 4 && words.every(wd => wd.w <= maxW)) break;
+        }
+        x.font = vidFont(fs); const spc = x.measureText(' ').width, lh = fs * 1.18;
+        let y = VH * .46 - rows.length * lh / 2;
+        rows.forEach(r => { const rw = r.reduce((a, wd) => a + wd.w, 0) + spc * (r.length - 1);
+          let cx = cfg.align === 'left' ? 60 : (VW - rw) / 2;
+          r.forEach(wd => { wd.x = cx; wd.y = y; cx += wd.w + spc;
+            if (sty === 'type'){ let acc = 0; wd.cx = [...wd.txt].map(ch => { const o2 = acc; acc += x.measureText(ch).width; return [ch, o2]; }); } });
+          y += lh; });
+        o.fs = fs;
       }
-      x.font = vidFont(fs); const spc = x.measureText(' ').width, lh = fs * 1.18;
-      let y = VH * .46 - rows.length * lh / 2;
-      rows.forEach(r => { const rw = r.reduce((a, wd) => a + wd.w, 0) + spc * (r.length - 1);
-        let cx = cfg.align === 'left' ? 60 : (VW - rw) / 2;
-        r.forEach(wd => { wd.x = cx; wd.y = y; cx += wd.w + spc;
-          if (cfg.mode === 'type'){ let acc = 0; wd.cx = [...wd.txt].map(ch => { const o = acc; acc += x.measureText(ch).width; return [ch, o]; }); } });
-        y += lh; });
-      L.push({ start:st0, end:lineEnd(i), words, fs });
+      L.push(o);
     }
-    // background: blurred cover (cheap blur by tiny resize), drawn oversized so it can drift
+    if (sty === 'classic'){ let y = 0; L.forEach(o => { o.y = y; y += o.h; }); }
+    // background
     const bg = document.createElement('canvas'); bg.width = VW + 260; bg.height = VH + 260;
     const bx = bg.getContext('2d'), cs = cols();
     const g = bx.createLinearGradient(0, 0, bg.width, bg.height); g.addColorStop(0, resolveColor(cs[0] || '#333')); g.addColorStop(1, resolveColor(cs[1] || '#111'));
@@ -2344,16 +2406,16 @@
     let coverOk = false;
     if (img){ try { const sm = document.createElement('canvas'); sm.width = sm.height = 16; sm.getContext('2d').drawImage(img, 0, 0, 16, 16);
       bx.imageSmoothingQuality = 'high'; bx.globalAlpha = .95; bx.drawImage(sm, -120, -120, bg.width + 240, bg.height + 240); bx.globalAlpha = 1; coverOk = true; } catch(e){} }
-    bx.fillStyle = 'rgba(0,0,0,.38)'; bx.fillRect(0, 0, bg.width, bg.height);
+    bx.fillStyle = sty === 'chat' ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.38)'; bx.fillRect(0, 0, bg.width, bg.height);
     const vg = bx.createRadialGradient(bg.width / 2, bg.height / 2, bg.height * .25, bg.width / 2, bg.height / 2, bg.height * .7);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); bx.fillStyle = vg; bx.fillRect(0, 0, bg.width, bg.height);
-    const dust = Array.from({ length:46 }, (_, i) => ({ x:Math.random() * VW, y:Math.random() * VH, r:1 + Math.random() * 2.6, v:12 + Math.random() * 30, a:.15 + Math.random() * .4, p:Math.random() * 6 }));
-    vs.clip = { t0, len, L, bg, img:coverOk ? img : null, dust, ac:resolveColor('var(--ac)'), tx:resolveColor(cfg.tx), c1:resolveColor(cs[0] || '#888'), c2:resolveColor(cs[2] || cs[1] || '#888'),
-                name:curTrack ? curTrack.name : '', art:artistsOf(curTrack) };
-    vs.start = performance.now();
+    const dust = Array.from({ length:46 }, () => ({ x:Math.random() * VW, y:Math.random() * VH, r:1 + Math.random() * 2.6, v:12 + Math.random() * 30, a:.15 + Math.random() * .4, p:Math.random() * 6 }));
+    vs.clip = { t0, len, L, sty, bg, img:coverOk ? img : null, dust, ac:resolveColor('var(--ac)'), tx:resolveColor(cfg.tx),
+                c1:resolveColor(cs[0] || '#888'), c2:resolveColor(cs[2] || cs[1] || '#888'), name:curTrack ? curTrack.name : '', art:artistsOf(curTrack) };
+    vs.begin = performance.now();
     const loop = now => { if ($('cardM').hidden || vs.mode !== 'video'){ vs.raf = 0; return; }
-      const c = vs.clip; let tm = now - vs.start;
-      if (vs.recording){ if (tm >= c.len + 250){ vidRecStop(); } $('vidRecBar').style.width = Math.min(100, tm / c.len * 100) + '%';
+      const c = vs.clip; let tm = now - vs.begin;
+      if (vs.recording){ if (tm >= c.len + 250) vidRecStop(); $('vidRecBar').style.width = Math.min(100, tm / c.len * 100) + '%';
         $('vidRecT').textContent = 'Записую… ' + Math.max(0, Math.ceil((c.len - tm) / 1000)) + ' с'; }
       else tm = tm % (c.len + 1200);
       vidDraw(x, Math.min(tm, c.len)); vs.raf = requestAnimationFrame(loop); };
@@ -2361,11 +2423,8 @@
   }
   function vidStop(keepClip){ if (vs.raf) cancelAnimationFrame(vs.raf); vs.raf = 0; if (vs.recording && vs.rec){ vs.recording = false; try { vs.rec.stop(); } catch(e){} } if (!keepClip) vs.clip = null; }
 
-  function vidDraw(x, tm){
-    const c = vs.clip; if (!c) return;
-    const T = c.t0 + tm, sec = tm / 1000;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = 'source-over';
-    // living background
+  function vidBg(x, sec){
+    const c = vs.clip;
     const z = 1.04 + .04 * Math.sin(sec * .35), ox = -130 + Math.sin(sec * .23) * 60, oy = -130 + Math.cos(sec * .19) * 60;
     x.save(); x.translate(VW / 2, VH / 2); x.scale(z, z); x.rotate(Math.sin(sec * .12) * .03); x.translate(-VW / 2, -VH / 2);
     x.drawImage(c.bg, ox, oy); x.restore();
@@ -2378,68 +2437,173 @@
     c.dust.forEach(d => { const y = (d.y - sec * d.v) % VH, yy = y < 0 ? y + VH : y;
       x.globalAlpha = d.a * (.6 + .4 * Math.sin(sec * 2 + d.p)); x.fillStyle = '#fff'; x.beginPath(); x.arc(d.x + Math.sin(sec + d.p) * 10, yy, d.r, 0, 6.283); x.fill(); });
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    // which line
-    let li = -1; for (let i = 0; i < c.L.length; i++) if (c.L[i].start <= T + 120) li = i;
-    if (li < 0) li = 0;
-    const cur = c.L[li], prev = c.L[li - 1];
-    if (prev && T - cur.start < 380) vidLine(x, prev, T, clamp01((T - cur.start) / 380));
-    if (cur) vidLine(x, cur, T, 0, T - cur.start);
-    // footer: cover + title + clip progress
-    const fy = VH - 210;
-    x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24;
-    if (c.img){ x.save(); x.beginPath(); x.roundRect ? x.roundRect(54, fy, 112, 112, 18) : x.rect(54, fy, 112, 112); x.clip(); x.drawImage(c.img, 54, fy, 112, 112); x.restore(); }
-    x.shadowBlur = 0; const tx0 = c.img ? 190 : 54;
-    x.fillStyle = '#fff'; x.textBaseline = 'top'; x.font = '700 34px -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText(c.name, tx0, fy + 18, VW - tx0 - 54);
-    x.globalAlpha = .72; x.font = '500 27px -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText(c.art, tx0, fy + 66, VW - tx0 - 54); x.globalAlpha = 1;
-    x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(54, fy + 140, VW - 108, 5);
-    x.fillStyle = c.ac; x.fillRect(54, fy + 140, (VW - 108) * clamp01(tm / c.len), 5);
-    x.globalAlpha = .5; x.fillStyle = '#fff'; x.font = '700 22px -apple-system, "Segoe UI", Roboto, sans-serif'; x.textAlign = 'right';
-    x.fillText('Spotify Neo', VW - 40, 56); x.textAlign = 'left'; x.globalAlpha = 1;
-    // fade in / out
+  }
+  function rr(x, X, Y, W, H, R){ x.beginPath(); if (x.roundRect) x.roundRect(X, Y, W, H, R); else x.rect(X, Y, W, H); }
+  function dots(x, cx, cy, T, a, col){
+    for (let k = 0; k < 3; k++){ const ph = (T / 1000 * 2.2 - k * .22) % 1, up = Math.max(0, Math.sin(ph * Math.PI * 2));
+      x.globalAlpha = a * (.35 + .65 * up); x.fillStyle = col || '#fff'; x.beginPath(); x.arc(cx + (k - 1) * 30, cy - up * 10, 9, 0, 6.283); x.fill(); }
+    x.globalAlpha = 1;
+  }
+
+  function vidDraw(x, tm){
+    const c = vs.clip; if (!c) return;
+    const T = c.t0 + tm, sec = tm / 1000;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = 'source-over'; x.textAlign = 'left';
+    vidBg(x, sec);
+    if (c.sty === 'chat') vidChat(x, T);
+    else if (c.sty === 'classic'){ vidClassic(x, T); vidFooter(x, tm); }
+    else {
+      const first = c.L[0];
+      let li = -1; for (let i = 0; i < c.L.length; i++) if (c.L[i].start <= T + 120) li = i;
+      const cur = c.L[li], prev = c.L[li - 1];
+      // intro / instrumental: big cover + title, then «• • •» before the next line
+      const nextL = c.L[li + 1] || (li < 0 ? first : null);
+      const quiet = !cur || (T > cur.end + 600 && nextL && nextL.start - T > 1200);
+      const qa = !cur ? 1 : quiet ? clamp01((T - cur.end - 600) / 400) : 0;
+      if (cur && !(quiet && qa >= 1)){
+        const fadeOut = quiet ? 1 - qa : 1;
+        x.save(); x.globalAlpha = fadeOut;
+        if (prev && T - cur.start < 380) vidLine(x, prev, T, clamp01((T - cur.start) / 380));
+        vidLine(x, cur, T, 0); x.restore();
+      }
+      if (qa > 0) vidIntro(x, T, qa, nextL);
+      x.globalAlpha = 1 - qa; vidFooter(x, tm); x.globalAlpha = 1;
+    }
     const fade = Math.max(clamp01(1 - tm / 450), clamp01((tm - c.len + 400) / 400));
     if (fade > 0){ x.globalAlpha = fade; x.fillStyle = '#000'; x.fillRect(0, 0, VW, VH); x.globalAlpha = 1; }
   }
-
-  function vidLine(x, ln, T, out, since){
-    const mode = ['edit','soft','type','kin','kara'].includes(cfg.mode) ? cfg.mode : 'soft';
+  function vidIntro(x, T, a, nextL){
+    const c = vs.clip, sz = 380, sec = T / 1000;
+    const s1 = 1 + Math.sin(sec * .8) * .015;
+    x.save(); x.globalAlpha = a; x.translate(VW / 2, VH * .4); x.scale(s1, s1);
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 60; x.shadowOffsetY = 20;
+    if (c.img){ x.save(); rr(x, -sz / 2, -sz / 2, sz, sz, 28); x.clip(); x.drawImage(c.img, -sz / 2, -sz / 2, sz, sz); x.restore(); }
+    else { x.fillStyle = 'rgba(255,255,255,.1)'; rr(x, -sz / 2, -sz / 2, sz, sz, 28); x.fill(); }
+    x.restore(); x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillStyle = '#fff';
+    x.font = `800 46px ${SYS}`; x.fillText(c.name, VW / 2, VH * .4 + sz / 2 + 44, VW - 100);
+    x.globalAlpha = a * .7; x.font = `500 32px ${SYS}`; x.fillText(c.art, VW / 2, VH * .4 + sz / 2 + 104, VW - 100);
+    x.restore();
+    if (nextL && nextL.start - T < 3000 && nextL.start > T) dots(x, VW / 2, VH * .4 + sz / 2 + 200, T, a);
+  }
+  function vidFooter(x, tm){
+    const c = vs.clip, fy = VH - 210; if (x.globalAlpha <= 0.01) return;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24;
+    if (c.img){ x.save(); rr(x, 54, fy, 112, 112, 18); x.clip(); x.drawImage(c.img, 54, fy, 112, 112); x.restore(); }
+    x.shadowBlur = 0; const tx0 = c.img ? 190 : 54;
+    x.fillStyle = '#fff'; x.textBaseline = 'top'; x.textAlign = 'left'; x.font = `700 34px ${SYS}`; x.fillText(c.name, tx0, fy + 18, VW - tx0 - 54);
+    x.globalAlpha = .72; x.font = `500 27px ${SYS}`; x.fillText(c.art, tx0, fy + 66, VW - tx0 - 54); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(54, fy + 140, VW - 108, 5);
+    const pr = st.dur > 0 ? clamp01((c.t0 + tm) / st.dur) : clamp01(tm / c.len);
+    x.fillStyle = c.ac; x.fillRect(54, fy + 140, (VW - 108) * pr, 5);
+    x.restore();
+  }
+  function wordStyle(w, i, lastI, sty){
+    const c = vs.clip;
+    const col = w.tw ? '#ffd35a' : w.kw ? w.kw[0] : (sty === 'edit' && i === lastI ? c.ac : c.tx);
+    const lit = w.tw || w.kw || (sty === 'edit' && i === lastI);
+    return { col, glow:w.tw ? '#ffb300' : w.kw ? w.kw[0] : lit ? c.ac : 'rgba(0,0,0,.45)', gb:lit ? 30 : 16 };
+  }
+  function vidLine(x, ln, T, out){
+    const sty = vs.clip.sty === 'classic' || vs.clip.sty === 'chat' ? 'soft' : vs.clip.sty;
     x.save();
-    if (out){ const sc = 1 + out * .12; x.globalAlpha = 1 - out; x.translate(VW / 2, VH * .46); x.scale(sc, sc); x.translate(-VW / 2, -VH * .46); }
+    if (out){ const sc = 1 + out * .12; x.globalAlpha *= 1 - out; x.translate(VW / 2, VH * .46); x.scale(sc, sc); x.translate(-VW / 2, -VH * .46); }
+    // edit: whole line punches in when it starts
+    if (sty === 'edit' && !out){ const p = clamp01((T - ln.start) / 260); if (p < 1){ const sc = 1 + (1 - ease.out(p)) * .06; x.translate(VW / 2, VH * .46); x.scale(sc, sc); x.translate(-VW / 2, -VH * .46); } }
     x.font = vidFont(ln.fs); x.textBaseline = 'top';
     const lastI = ln.words.reduce((a, w, i) => w.t <= T ? i : a, -1);
-    // line entrance punch for edit
     ln.words.forEach((w, i) => {
-      const dt = T - w.t, on = dt >= 0;
-      const col = w.tw ? '#ffd35a' : w.kw ? w.kw[0] : vs.clip.tx;
-      const glow = w.tw ? '#ffb300' : w.kw ? w.kw[0] : (mode === 'edit' && i === lastI ? vs.clip.ac : 'rgba(0,0,0,.45)');
-      const gb = (w.tw || w.kw || (mode === 'edit' && i === lastI)) ? 30 : 16;
+      const dt = T - w.t, on = dt >= 0; const { col, glow, gb } = wordStyle(w, i, lastI, sty);
       let a = 1, sc = 1, dx = 0, dy = 0, rot = 0;
-      if (mode === 'edit'){ const p = clamp01(dt / 260); a = on ? clamp01(dt / 120) : 0; sc = 1.35 - .35 * ease.back(p); if (!on) return; }
-      else if (mode === 'soft'){ const p = clamp01(dt / 700); a = on ? .16 + .84 * ease.expo(p) : .16; dy = (1 - ease.out(on ? p : 0)) * ln.fs * .18; }
-      else if (mode === 'kin'){ if (!on) return; const p = clamp01(dt / 550); a = clamp01(dt / 200); dx = w.dx * (1 - ease.back(p)); dy = w.dy * (1 - ease.back(p)); rot = w.r * (1 - p) * .02 + w.r * .002; sc = .4 + .6 * ease.back(p); }
-      else if (mode === 'kara'){ a = 1; }
-      else if (mode === 'type'){ if (!on) return; }
+      if (sty === 'edit'){ if (!on) return; const p = clamp01(dt / 380); a = clamp01(dt / 120); sc = 1.35 - .35 * ease.back(p); dy = (1 - ease.out(p)) * ln.fs * .25; }
+      else if (sty === 'soft'){ const p = clamp01(dt / 700); a = on ? .16 + .84 * ease.expo(p) : .16; dy = (1 - ease.out(on ? p : 0)) * ln.fs * .18; }
+      else if (sty === 'kin'){ if (!on) return; const p = clamp01(dt / 550); a = clamp01(dt / 200); dx = w.dx * (1 - ease.back(p)); dy = w.dy * (1 - ease.back(p)); rot = (w.r * (1 - p) + w.r * .12) * Math.PI / 180; sc = .3 + .7 * ease.back(p); }
+      else if (sty === 'type'){ if (!on) return; }
       x.save(); x.globalAlpha *= a;
       const cx = w.x + w.w / 2, cy = w.y + ln.fs * .55;
       x.translate(cx + dx, cy + dy); if (rot) x.rotate(rot); if (sc !== 1) x.scale(sc, sc); x.translate(-cx, -cy);
-      if (mode === 'kara'){
+      if (sty === 'kara'){
         const nx = ln.words[i + 1], dur = Math.max(150, (nx ? nx.t : w.t + 600) - w.t), p = clamp01(dt / dur);
-        x.globalAlpha = .38; x.fillStyle = '#fff'; x.fillText(w.txt, w.x, w.y); x.globalAlpha = 1;
+        x.globalAlpha *= .38; x.fillStyle = '#fff'; x.fillText(w.txt, w.x, w.y); x.globalAlpha /= .38;
         if (p > 0){ x.save(); x.beginPath(); x.rect(w.x - 4, w.y - 10, (w.w + 8) * p, ln.fs * 1.5); x.clip();
           x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = w.tw || w.kw ? col : vs.clip.ac; x.fillText(w.txt, w.x, w.y); x.restore(); }
-      } else if (mode === 'type'){
+      } else if (sty === 'type'){
         const nx = ln.words[i + 1], dur = Math.max(120, Math.min(900, (nx ? nx.t : w.t + 500) - w.t)), n = w.cx.length;
-        x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col;
-        w.cx.forEach(([ch, o], k) => { const ct = k / n * dur, cdt = dt - ct; if (cdt < 0) return; const p = clamp01(cdt / 260);
-          x.globalAlpha = a * ease.out(p); x.fillText(ch, w.x + o, w.y + (1 - ease.out(p)) * ln.fs * .14); });
-        const done = Math.min(n, Math.floor(dt / dur * n) + 1);
-        if (i === lastI && Math.sin(T / 160) > -.2){ const last = w.cx[Math.min(n, done) - 1]; const cxp = w.x + (last ? last[1] + x.measureText(last[0]).width : 0);
-          x.globalAlpha = 1; x.fillStyle = vs.clip.ac; x.fillRect(cxp + 4, w.y + ln.fs * .1, Math.max(3, ln.fs * .07), ln.fs * .95); }
-      } else {
-        x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col; x.fillText(w.txt, w.x, w.y);
-      }
+        x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col; const base = x.globalAlpha;
+        w.cx.forEach(([ch, o], k) => { const cdt = dt - k / n * dur; if (cdt < 0) return; const p = clamp01(cdt / 260);
+          x.globalAlpha = base * ease.out(p); x.fillText(ch, w.x + o, w.y + (1 - ease.out(p)) * ln.fs * .14); });
+        if (i === lastI && (Math.sin(T / 165) > -.3)){ const done = Math.min(n, Math.floor(dt / dur * n) + 1), last = w.cx[done - 1];
+          const cxp = w.x + (last ? last[1] + x.measureText(last[0]).width : 0);
+          x.globalAlpha = base; x.shadowBlur = 14; x.shadowColor = vs.clip.ac; x.fillStyle = vs.clip.ac; x.fillRect(cxp + 4, w.y + ln.fs * .1, Math.max(3, ln.fs * .07), ln.fs * .95); }
+      } else { x.shadowColor = glow; x.shadowBlur = gb; x.fillStyle = col; x.fillText(w.txt, w.x, w.y); }
       x.restore();
     });
     x.restore();
+  }
+  // «Класика»: the whole text scrolls, the current line is bright
+  function vidClassic(x, T){
+    const c = vs.clip, L = c.L; if (!L.length) return;
+    let li = 0; for (let i = 0; i < L.length; i++) if (L[i].start <= T + 150) li = i;
+    const cur = L[li], prev = L[Math.max(0, li - 1)];
+    const p = ease.io(clamp01((T - cur.start + 150) / 650));
+    const yTarget = o => VH * .42 - o.y - o.h / 2;
+    const off = yTarget(prev) + (yTarget(cur) - yTarget(prev)) * (li === 0 && T < cur.start ? 1 : p);
+    x.save(); x.textBaseline = 'top';
+    L.forEach((o, k) => {
+      const y0 = o.y + off; if (y0 > VH - 260 || y0 + o.h < 60) return;
+      const act = k === li && T >= o.start - 150, was = k < li;
+      const lit = act ? p : 0;
+      const sc = .94 + .06 * (act ? p : 0);
+      const fadeEdge = clamp01((y0 - 60) / 220) * clamp01((VH - 260 - (y0 + o.h)) / 220);
+      x.save(); x.globalAlpha = (was ? .2 : .26 + .74 * lit) * fadeEdge;
+      const ox = cfg.align === 'left' ? 60 : VW / 2;
+      x.translate(ox, y0 + o.h / 2); x.scale(sc, sc); x.translate(-ox, -(y0 + o.h / 2));
+      x.font = vidFont(o.fs);
+      o.rows.forEach((r, ri) => {
+        const rw = r.reduce((a, wd) => a + wd.w, 0) + o.spc * (r.length - 1);
+        let cx = cfg.align === 'left' ? 60 : (VW - rw) / 2;
+        r.forEach(wd => { const { col, glow, gb } = wordStyle(wd, -1, -2, 'classic');
+          x.shadowColor = act ? (wd.kw || wd.tw ? glow : c.ac) : 'transparent'; x.shadowBlur = act ? gb * lit : 0;
+          x.fillStyle = col; x.fillText(wd.txt, cx, y0 + 17 + ri * o.fs * 1.18); cx += wd.w + o.spc; });
+      });
+      x.restore();
+    });
+    x.restore();
+  }
+  // «Переписка»: messages arrive like in a messenger
+  function vidChat(x, T){
+    const c = vs.clip, L = c.L;
+    // header
+    x.save(); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(0, 0, VW, 170);
+    if (c.img){ x.save(); x.beginPath(); x.arc(80, 100, 42, 0, 6.283); x.clip(); x.drawImage(c.img, 38, 58, 84, 84); x.restore(); }
+    x.fillStyle = '#fff'; x.textBaseline = 'top'; x.font = `700 32px ${SYS}`; x.fillText(c.art || c.name, 140, 66, VW - 180);
+    let nx = L.find(o => o.start > T); const typingNow = nx && nx.start - T < 1300;
+    x.globalAlpha = .6; x.font = `500 24px ${SYS}`; x.fillText(typingNow ? 'друкує…' : 'в мережі', 140, 108); x.restore();
+    // bubbles from the bottom up
+    const shown = L.filter(o => o.start <= T).slice(-12);
+    let y = VH - 70;
+    const items = [];
+    if (typingNow) items.push({ typing:true, side:nx.side, bw:120, bh:70, start:nx.start - 1300 });
+    for (let k = shown.length - 1; k >= 0; k--) items.push(shown[k]);
+    // smooth push-up: newest item grows in
+    items.forEach((o, k) => {
+      const age = T - o.start, p = ease.back(clamp01(age / 420));
+      const h = o.bh * (k === 0 ? clamp01(age / 260) : 1);
+      y -= h + 18; if (y + o.bh < 180) return;
+      const X = o.side ? VW - 40 - o.bw : 40;
+      x.save();
+      const ox = o.side ? X + o.bw : X, oy = y + o.bh;
+      x.translate(ox, oy); x.scale(.3 + .7 * p, .3 + .7 * p); x.translate(-ox, -oy); x.globalAlpha = clamp01(age / 200) * clamp01((y - 180) / 120 + 1);
+      if (o.side){ const gr = x.createLinearGradient(X, y, X + o.bw, y + o.bh); gr.addColorStop(0, c.c1); gr.addColorStop(1, c.c2); x.fillStyle = gr; }
+      else x.fillStyle = 'rgba(255,255,255,.16)';
+      rr(x, X, y, o.bw, o.bh, 34); x.fill();
+      if (o.typing) dots(x, X + o.bw / 2, y + o.bh / 2 + 4, T, x.globalAlpha, '#fff');
+      else {
+        x.textBaseline = 'top'; x.font = `600 36px ${SYS}`;
+        o.rows.forEach((r, ri) => { let cx = X + 26; r.forEach(wd => { const { col } = wordStyle(wd, -1, -2, 'chat');
+          x.fillStyle = wd.kw || wd.tw ? col : '#fff'; x.fillText(wd.txt, cx, y + 16 + ri * 46); cx += wd.w + o.spc; }); });
+      }
+      x.restore();
+    });
   }
 
   function pickMime(){
@@ -2465,11 +2629,11 @@
       vs.url = URL.createObjectURL(vs.blob);
       if (vs.raf) cancelAnimationFrame(vs.raf); vs.raf = 0;
       const v = $('vidOut'); v.src = vs.url; v.hidden = false; $('vidCv').hidden = true; v.play().catch(()=>{});
-      $('cDl').href = vs.url; $('cDl').download = 'spotify-neo.' + vs.ext;
-      toast('Відео готове: «Поділитися» або «Завантажити»');
+      $('cDl').href = vs.url; $('cDl').download = 'daily-song.' + vs.ext;
+      toast('Відео готове: «Поділитися» або «Завантажити». Пісню в TikTok став з ' + fmtT(vs.clip ? vs.clip.t0 : vs.start));
     };
     vs.recording = true; $('vRec').disabled = true; $('vidRec').hidden = false; $('vidRecBar').style.width = '0';
-    vs.start = performance.now(); rec.start(250);
+    vs.begin = performance.now(); rec.start(250);
   };
   function vidRecStop(){ if (!vs.recording) return; vs.recording = false; try { vs.rec.stop(); } catch(e){} }
 
