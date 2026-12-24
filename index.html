@@ -61,8 +61,13 @@
   #wx { display:block !important; width:100%; height:100%; }
   #ytBox { overflow:hidden; opacity:0; transition:opacity .9s ease; }
   #ytBox.ok { opacity:1; }
-  #ytBox iframe { position:absolute; top:50%; left:50%; width:max(100vw,177.78vh); height:max(100vh,56.25vw);
-    transform:translate(-50%,-50%) scale(1.45); pointer-events:none; border:0; filter:blur(var(--ytb,4px)); }
+  /* the clip is loaded 2.5× bigger and scaled down: the video looks the same, but YouTube's fixed-size
+     pause/play button and title shrink 2.5× and vanish under the blur. lvh = the full iPhone screen, no black strip */
+  #ytBox iframe { position:absolute; top:50%; left:50%; pointer-events:none; border:0;
+    width:calc(max(100vw,177.78vh) * 2.5); height:calc(max(100vh,56.25vw) * 2.5);
+    width:calc(max(100vw,177.78lvh) * 2.5); height:calc(max(100lvh,56.25vw) * 2.5);
+    transform:translate(-50%,-50%) scale(.74); filter:blur(calc(var(--ytb,4px) * 2.1)); }
+  #ytBox { position:fixed !important; inset:-6% !important; }
   [data-bg=yt] #bgCover, [data-bg=yt] #ytBox { display:block; }
   [data-bg=yt] #stage { text-shadow:0 2px 14px rgba(0,0,0,.75); }
   #bgCover { transform:scale(calc(1.2 + var(--kick,0) * .06)); }
@@ -980,7 +985,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-h';
+  const BUILD = '2026-12-24-i';
   async function checkUpdate(){
     if (DEMO) return;
     try {
