@@ -415,9 +415,17 @@
   :root[data-rec=on] #app { box-sizing:border-box; padding:calc(env(safe-area-inset-top) + 11vh) 14vw 24vh 4vw; }
   :root[data-rec=on] #side { padding:0 0 2vh !important; }
   :root[data-rec=on] body { cursor:none; }
-  #recExit { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); transform:translateX(-50%); z-index:40; background:rgba(20,20,24,.92);
-    color:#fff; border:1px solid rgba(255,255,255,.15); padding:14px 22px; font-size:15px; display:none; gap:10px; cursor:pointer; }
-  :root[data-rec=on] #recExit.on { display:flex; }
+  #recBar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 10px); transform:translateX(-50%); z-index:40; display:none; gap:4px;
+    padding:4px; border-radius:999px; background:rgba(20,20,24,.75); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  #recBar button { width:38px; height:38px; padding:0; border-radius:50%; background:transparent; color:#fff; font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  :root[data-rec=on] #recBar.on { display:flex; }
+  #recStart { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 64px); transform:translateX(-50%); z-index:40; display:none;
+    background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.25); padding:11px 18px; font-size:15px;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  :root[data-rec=on] #recStart.on { display:block; }
+  #recCount { position:fixed; inset:0; z-index:39; display:none; place-items:center; pointer-events:none;
+    font:800 140px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#fff; text-shadow:0 10px 60px rgba(0,0,0,.5); }
+  #recCount.on { display:grid; }
   #recHelp { position:fixed; inset:0; z-index:41; display:none; place-items:center; background:rgba(0,0,0,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     padding:24px; font:600 17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-transform:none; color:#fff; text-align:center; }
   #recHelp.on { display:grid; }
@@ -909,10 +917,12 @@
 </section>
 <div id="gest"></div>
 <button id="devPill" hidden></button>
-<button id="recExit">✕ Вийти з режиму запису</button>
+<div id="recBar"><button data-r="start" aria-label="На початок">↺</button><button data-r="m5" aria-label="Назад 5 с">−5</button><button data-r="play" id="recPP" aria-label="Пауза">⏸</button><button data-r="p5" aria-label="Вперед 5 с">+5</button><button data-r="exit" aria-label="Вийти">✕</button></div>
+<button id="recStart">▶ Почати з <span id="recStartT">0:00</span></button>
+<div id="recCount"></div>
 <div id="recHelp"><div class="rhb"><b>Режим запису</b><div id="recHelpT"></div>
   <div class="chips"><button class="chip sel" id="recGo">Зрозумів</button><button class="chip" id="recTab" hidden>● Записати вкладку</button></div>
-  <small>Кнопки зникли, текст стоїть у безпечній зоні TikTok. Тап по екрану покаже кнопку виходу.</small></div></div>
+  <small>Пісня стоїть на паузі на твоєму моменті. Тап по екрану покаже маленьку панель: ↺ на початок, −5 / +5 секунд, пауза, вихід.</small></div></div>
 <div id="saver" hidden><div class="svbg"></div><div class="svin"><div class="svclock" id="svClock">00:00</div><div class="svdate" id="svDate"></div>
   <div class="svtr"><div class="svc"></div><div><b id="svT"></b><span id="svA"></span></div></div></div></div>
 <div id="sheetBg" hidden></div>
@@ -961,7 +971,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const DEMO = location.origin === 'null' || location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-  const BUILD = '2026-12-24-c';
+  const BUILD = '2026-12-24-d';
   async function checkUpdate(){
     if (DEMO) return;
     try {
@@ -2670,33 +2680,58 @@
   function vidRecStop(){ if (!vs.recording) return; vs.recording = false; try { vs.rec.stop(); } catch(e){} }
 
   /* ================= SCREEN-RECORD MODE ================= */
-  const recm = { on:false, t:0, stream:null, rec:null };
+  const recm = { on:false, t:0, stream:null, rec:null, start:0, cd:0 };
+  function recPause(){ if (st.playing) togglePlay(); }
+  function recSyncPP(){ $('recPP').textContent = st.playing ? '⏸' : '▶'; }
   function recEnter(){
-    $('cardM').hidden = true; vidStop(); closeSheet && !$('sheet').hidden && closeSheet();
-    $('panel').classList.remove('open'); if (typeof setView === 'function' && view !== 'now') setView('now');
+    recm.start = Math.max(0, vs.start || 0);
+    $('cardM').hidden = true; vidStop(); if (!$('sheet').hidden) closeSheet();
+    $('panel').classList.remove('open'); if (view !== 'now') setView('now');
     document.body.classList.remove('ui'); root.dataset.rec = 'on'; recm.on = true;
+    // stop right away and wait on the chosen moment, so nothing plays past it
+    recPause(); seekTo(recm.start);
+    $('recStartT').textContent = fmtT(recm.start); $('recStart').classList.add('on');
     const tabOk = IS_DESK && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder;
     $('recHelpT').innerHTML = IS_DESK
-      ? 'Найкраще вийде з телефона. На ПК зроби вікно вузьким і вертикальним, а тоді натисни «Записати вкладку» і в вікні вибору дозволь цю вкладку. Щоб зупинити, тапни по екрану → «Вийти».'
-      : '1. Відкрий <b style="font-size:inherit">Пункт керування</b> (свайп з правого верхнього кута).<br>2. Натисни кнопку <b style="font-size:inherit">запису екрана ⏺</b> і повернись сюди.<br>3. Увімкни пісню з потрібного моменту.<br>4. Зупини запис і обріж початок у «Фото».';
+      ? 'Зроби вікно вузьким і вертикальним, натисни «Записати вкладку» й дозволь цю вкладку. Потім «▶ Почати»: буде відлік 3‑2‑1, і пісня піде з твого моменту.'
+      : '1. Свайп з правого верхнього кута → кнопка <b style="font-size:inherit">запису екрана ⏺</b>, повернись сюди.<br>2. Натисни <b style="font-size:inherit">▶ Почати</b> внизу: відлік 3‑2‑1, і пісня піде точно з твого моменту.<br>3. Зупини запис і обріж початок у «Фото».';
     $('recTab').hidden = !tabOk; $('recHelp').classList.add('on');
   }
   function recLeave(){
     if (recm.rec && recm.rec.state !== 'inactive'){ try { recm.rec.stop(); } catch(e){} return; }
-    root.dataset.rec = ''; recm.on = false; $('recExit').classList.remove('on'); $('recHelp').classList.remove('on');
+    clearInterval(recm.cd); $('recCount').classList.remove('on');
+    root.dataset.rec = ''; recm.on = false; ['recBar','recStart','recHelp'].forEach(id => $(id).classList.remove('on'));
+  }
+  function recGo(){
+    $('recStart').classList.remove('on'); $('recBar').classList.remove('on');
+    recPause(); seekTo(recm.start);
+    let n = 3; const el = $('recCount'); el.textContent = n; el.classList.add('on');
+    clearInterval(recm.cd);
+    recm.cd = setInterval(() => {
+      n--; if (n > 0){ el.textContent = n; el.animate([{ transform:'scale(1.3)', opacity:.3 }, { transform:'scale(1)', opacity:1 }], { duration:300 }); return; }
+      clearInterval(recm.cd); el.classList.remove('on'); seekTo(recm.start); if (!st.playing) togglePlay();
+    }, 1000);
   }
   $('vRecApp').onclick = recEnter;
   $('recGo').onclick = () => $('recHelp').classList.remove('on');
-  $('recExit').onclick = e => { e.stopPropagation(); recLeave(); };
-  function recPoke(){ if (!recm.on || $('recHelp').classList.contains('on')) return; $('recExit').classList.add('on'); clearTimeout(recm.t); recm.t = setTimeout(() => $('recExit').classList.remove('on'), 2600); }
-  addEventListener('pointerup', e => { if (recm.on && !e.target.closest('#recExit, #recHelp')) recPoke(); }, true);
+  $('recStart').onclick = e => { e.stopPropagation(); recGo(); };
+  $('recBar').onclick = e => {
+    e.stopPropagation(); const b2 = e.target.closest('[data-r]'); if (!b2) return; const r = b2.dataset.r;
+    if (r === 'exit') recLeave();
+    else if (r === 'start'){ recGo(); return; }
+    else if (r === 'play'){ togglePlay(); }
+    else if (r === 'm5' || r === 'p5'){ seekTo(curPos() + (r === 'm5' ? -5000 : 5000)); }
+    recSyncPP(); recPoke();
+  };
+  function recPoke(){ if (!recm.on || $('recHelp').classList.contains('on')) return; recSyncPP(); $('recBar').classList.add('on'); clearTimeout(recm.t); recm.t = setTimeout(() => $('recBar').classList.remove('on'), 3000); }
+  addEventListener('pointerup', e => { if (recm.on && !e.target.closest('#recBar, #recHelp, #recStart')) recPoke(); }, true);
   addEventListener('keydown', e => { if (recm.on && e.key === 'Escape') recLeave(); });
   // desktop: record this tab directly
   $('recTab').onclick = async () => {
     let stream;
     try { stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:true, preferCurrentTab:true, selfBrowserSurface:'include' }); }
     catch(e){ toast('Запис скасовано'); return; }
-    $('recHelp').classList.remove('on');
+    $('recHelp').classList.remove('on'); $('recStart').classList.add('on');
     const mime = pickMime() || '';
     let rec; try { rec = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:10000000 } : undefined); } catch(e){ rec = new MediaRecorder(stream); }
     const chunks = []; recm.rec = rec; recm.stream = stream;
